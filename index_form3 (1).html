@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIE English Form Three App (Lesson Plan & Scheme)</title>
+<style>
+  :root { --primary: #1F4E78; --accent: #D9E1F2; --bg: #F4F6F9; --border: #222; }
+  body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: var(--bg); color: #111; }
+  .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .nav-btn { flex: 1; min-width: 150px; padding: 11px; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-weight: bold; font-size: 14px; border-radius: 8px; cursor: pointer; }
+  .nav-btn.active { background: var(--primary); color: #fff; }
+  .controls { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .controls h2 { margin: 0 0 10px; font-size: 17px; color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #333; }
+  input, select { width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+  .att-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { flex: 1; min-width: 160px; border: none; padding: 11px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; color: #fff; }
+  .btn-print { background: var(--primary); }
+  .btn-word { background: #217346; }
+  .btn-clear { background: #6c757d; }
+  .sheet { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 960px; margin: auto; }
+  .sheet h1 { text-align: center; font-size: 17px; margin: 0 0 8px; text-transform: uppercase; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: bold; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--accent); text-align: center; font-weight: bold; }
+  .lbl-col { width: 28%; background: #F2F4F8; font-weight: bold; }
+  .center { text-align: center; }
+  .break-row td { background: #FFF2CC; font-weight: bold; text-align: center; }
+  .hidden { display: none !important; }
+  .sig-box { display: flex; justify-content: space-between; margin-top: 16px; font-size: 12px; gap: 12px; flex-wrap: wrap; }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 12mm 12mm 24mm; }
+    body { background: #fff; padding: 0; margin: 0; }
+    .nav-tabs, .controls { display: none !important; }
+    .sheet { box-shadow: none; padding: 0; max-width: 100%; width: 100%; }
+    #lpView .sheet { display: flex; flex-direction: column; justify-content: space-between; min-height: 270mm; }
+    #lpView .proc-table { flex-grow: 1; }
+    #lpView .proc-table td { padding: 8px 7px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-tabs">
+  <button class="nav-btn active" id="tabLP" onclick="switchTab('lp')">1. Auto Lesson Plan (Form III)</button>
+  <button class="nav-btn" id="tabSW" onclick="switchTab('sw')">2. Scheme of Work 2027 (All 35 Activities)</button>
+</div>
+
+<div class="controls">
+  <h2>TIE English Form Three Generator (2023 Syllabus)</h2>
+  <div class="grid">
+    <div><label>Name of School</label><input type="text" id="inSchool" value="St. Caroli Secondary School" oninput="saveAndRender()"></div>
+    <div><label>Teacher's Name</label><input type="text" id="inTeacher" value="Wapalila Alex" oninput="saveAndRender()"></div>
+    <div><label>Subject</label><input type="text" id="inSubject" value="English Language" oninput="saveAndRender()"></div>
+    <div id="lpOnly1"><label>Select Syllabus Activity (35 Total)</label><select id="inLesson" onchange="render()"></select></div>
+    <div id="lpOnly2">
+      <label>Period Duration</label>
+      <select id="inDuration" onchange="render()">
+        <option value="40">40 Minutes (Single Period)</option>
+        <option value="80">80 Minutes (Double Period)</option>
+      </select>
+    </div>
+    <div id="lpOnly3"><label>Make-Up / Override Date (Optional)</label><input type="text" id="inMakeup" placeholder="e.g. 15/01/2027" oninput="render()"></div>
+    <div id="lpOnly4">
+      <label>Remarks (Percentage Mastery)</label>
+      <select id="inRemarks" onchange="render()">
+        <option value="80% of the students understood the lesson well, and next period I will continue with the next Main/Specific Competence; for the 20% who did not grasp the lesson well, I will attach them with students who understood well for peer support.">80% Understood / 20% Peer Pairing</option>
+        <option value="90% of the students understood the lesson well, so in the next period I will continue with the next Specific Competence/Activity, while pairing the remaining 10% with peers who mastered the lesson.">90% Understood / 10% Peer Pairing</option>
+        <option value="70% of the students understood the lesson well, so I will proceed to the next activity in the next period and provide targeted remedial exercises to the remaining 30%.">70% Understood / 30% Remedial</option>
+        <option value="60% of the students did not understand the lesson well, so I will repeat and reteach the lesson in the next period using simplified examples and group practice.">60% Did Not Understand (Repeat Lesson)</option>
+        <option value="The lesson was not taught due to a school/public emergency; it has been rescheduled for a compensatory session on the make-up date.">Emergency Reschedule</option>
+      </select>
+    </div>
+  </div>
+  <div class="att-grid" id="lpOnly5">
+    <div><label>Reg. Girls</label><input type="number" id="rg" oninput="saveAndRender()"></div>
+    <div><label>Reg. Boys</label><input type="number" id="rb" oninput="saveAndRender()"></div>
+    <div><label>Pres. Girls</label><input type="number" id="pg" oninput="render()"></div>
+    <div><label>Pres. Boys</label><input type="number" id="pb" oninput="render()"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-print" onclick="if(window.AndroidPrint){AndroidPrint.printPage();}else{window.print();}">Print / Save as PDF</button>
+    <button class="btn btn-word" onclick="exportWord()">Download as MS Word (.doc)</button>
+    <button class="btn btn-clear" onclick="clearSaved()">Clear School/Teacher Info</button>
+  </div>
+</div>
+
+<div id="lpView">
+  <div class="sheet" id="lpExportArea">
+    <h1>LESSON PLAN</h1>
+    <div class="meta-row">
+      <span id="outSchool">Name of School: St. Caroli Secondary School</span>
+      <span id="outTeacher">Teacher's Name: Wapalila Alex</span>
+    </div>
+    <div class="meta-row">
+      <span id="outFormSub">Form: Form Three &nbsp;&nbsp;&nbsp; Subject: English Language</span>
+      <span id="outTimeDate">Time: 40 Minutes &nbsp;&nbsp;&nbsp; Date: 11/01/2027</span>
+    </div>
+
+    <table>
+      <tr><th colspan="6">Number of students</th></tr>
+      <tr><th colspan="3">Registered</th><th colspan="3">Present</th></tr>
+      <tr><th>Girls</th><th>Boys</th><th>Total</th><th>Girls</th><th>Boys</th><th>Total</th></tr>
+      <tr>
+        <td class="center" id="oRG"></td><td class="center" id="oRB"></td><td class="center" id="oRT"></td>
+        <td class="center" id="oPG"></td><td class="center" id="oPB"></td><td class="center" id="oPT"></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr><td class="lbl-col">Main Competence:</td><td id="oMC"></td></tr>
+      <tr><td class="lbl-col">Specific Competence:</td><td id="oSC"></td></tr>
+      <tr><td class="lbl-col">Main Activity:</td><td id="oMA"></td></tr>
+      <tr><td class="lbl-col">Specific Activity:</td><td id="oSA"></td></tr>
+      <tr><td class="lbl-col">Teaching and Learning Resources:</td><td id="oRes"></td></tr>
+      <tr><td class="lbl-col">References:</td><td id="oRef"></td></tr>
+    </table>
+
+    <table class="proc-table">
+      <tr><th colspan="5">Teaching and Learning Process</th></tr>
+      <tr><th>Stages</th><th>Time (Mins)</th><th>Teaching Activities</th><th>Learning Activities</th><th>Assessment Criteria</th></tr>
+      <tr><td><b>Introduction</b></td><td class="center" id="tIntro">5</td><td id="it"></td><td id="il"></td><td rowspan="4" id="oAss"></td></tr>
+      <tr><td><b>Competence Developement</b></td><td class="center" id="tDev">15</td><td id="dt"></td><td id="dl"></td></tr>
+      <tr><td><b>Design</b></td><td class="center" id="tDes">10</td><td>Assign pairs/groups a practical task to apply the learned competence.</td><td>Collaborate in pairs/groups to complete the assigned task.</td></tr>
+      <tr><td><b>Realisation</b></td><td class="center" id="tReal">10</td><td id="rt"></td><td id="rl"></td></tr>
+    </table>
+
+    <table>
+      <tr><td class="lbl-col">Remarks:</td><td id="oRem"></td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="swView" class="hidden">
+  <div class="sheet" id="swExportArea">
+    <h1>SCHEME OF WORK — FORM THREE (2027)</h1>
+    <div class="meta-row">
+      <span id="swSchool">Name of School: St. Caroli Secondary School</span>
+      <span id="swTeacher">Teacher's Name: Wapalila Alex</span>
+      <span id="swSub">Subject: English Language | Form: Form Three | Periods/Week: 5</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Term & Month</th><th>Wk</th><th>Date</th><th>Main Competence</th><th>Specific Competence</th>
+          <th>Learning Activities</th><th>Suggested Teaching & Learning Methods</th><th>Assessment Criteria</th>
+          <th>Resources</th><th>References</th><th>Pds</th>
+        </tr>
+      </thead>
+      <tbody id="swBody"></tbody>
+    </table>
+    <div class="sig-box">
+      <div><b>Subject Teacher's Signature:</b> ______________________ Date: ___________</div>
+      <div><b>Head of Department's Signature:</b> ___________________ Date: ___________</div>
+      <div><b>Academic Master/Mistress:</b> ______________________ Date: ___________</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const F3_DATA = [
+  { term: "Term I", month: "January", wk: "2", date: "11/01/2027", pds: 3, mc: "1.0 Manage information search from different sources for lifelong learning", sc: "1.1 Organise information obtained from different sources", ma: "(a) Identify different ways/strategies for organising information from various sources", mth: "Information search: Guide the students through searching for different ways/strategies for organising information from various sources and presenting their work to the class", ass: "Strategies for organising information from various sources are identified", res: "Journals, written texts, newspapers, encyclopedias, magazines", ref: "TIE (2023) English Syllabus Form I-IV, p. 41; TIE Student's Book Form Three, Ch. 1 (pp. 1-10)" },
+  { term: "Term I", month: "January", wk: "2-3", date: "14/01/2027", pds: 3, mc: "1.0 Manage information search from different sources for lifelong learning", sc: "1.1 Organise information obtained from different sources", ma: "(b) Sort and categorise information obtained from various sources into related themes", mth: "I do, we do, you do (Gradual release of responsibility): Guide the students through using the 'I do, we do, you do' method to sort and categorise information obtained from various sources", ass: "Information obtained from various sources is sorted and categorized appropriately into related themes", res: "Journals, written texts, newspapers, encyclopedias, magazines", ref: "TIE (2023) English Syllabus Form I-IV, p. 41; TIE Student's Book Form Three, Ch. 1 (pp. 1-10)" },
+  { term: "Term I", month: "January", wk: "3", date: "19/01/2027", pds: 2, mc: "1.0 Manage information search from different sources for lifelong learning", sc: "1.1 Organise information obtained from different sources", ma: "(c) Compile information searched from various sources", mth: "Project: Assign the students a project work to search for information from different sources; I do, we do, you do: Guide the students through using the 'I do, we do, you do' method to compile the information searched on various sources", ass: "Information searched from various sources is compiled properly", res: "Journals, written texts, newspapers, encyclopedias, magazines", ref: "TIE (2023) English Syllabus Form I-IV, p. 41; TIE Student's Book Form Three, Ch. 1 (pp. 1-10)" },
+  { term: "Term I", month: "Jan-Feb", wk: "4-5", date: "25/01/2027", pds: 7, mc: "2.0 Demonstrate mastery of English language skills", sc: "2.1 Use appropriate grammar and vocabulary in oral and in written language tasks", ma: "(a) Hold conversations about various contexts using appropriate grammar and vocabulary (structure: tenses, adverbs, adjectives, active and passive voice, conjunctions, coordinators, prepositions)", mth: "Scenario: Give the students a scenario to share ideas in groups using conversation techniques, appropriate grammar and vocabulary; Debates: Guide the students through developing topics for conversations and participating in debates on the topics; Interviews: Guide the students through preparing and participating in community interviews about community needs, concerns and expectations; Telephoning: Guide the students through making telephone conversations on various topics using appropriate grammar and vocabulary", ass: "Conversations about various contexts using appropriate grammar and vocabulary are held", res: "Written texts of different types, dictionaries, encyclopaedias, oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, p. 42; TIE Student's Book Form Three, Ch. 2 (pp. 11-31)" },
+  { term: "Term I", month: "February", wk: "5-6", date: "03/02/2027", pds: 7, mc: "2.0 Demonstrate mastery of English language skills", sc: "2.1 Use appropriate grammar and vocabulary in oral and in written language tasks", ma: "(b) Compose stories using proper grammar and vocabulary (structure: tenses, adverbs, adjectives, active and passive voice, conjunctions, coordinators, prepositions)", mth: "Brainstorming: Guide the students through brainstorming ideas on the main parts of stories and reading stories with appreciation; Story mapping: Guide the students through planning the structure of stories using a story map graphic organiser; Composition: Guide the students through using their story plans to compose stories using proper grammar and vocabulary and sharing the stories for discussion", ass: "Stories using proper grammar and vocabulary are composed", res: "Written texts of different types, dictionaries, encyclopaedias, oral texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 42; TIE Student's Book Form Three, Ch. 2 (pp. 11-31)" },
+  { term: "Term I", month: "February", wk: "7-8", date: "15/02/2027", pds: 6, mc: "2.0 Demonstrate mastery of English language skills", sc: "2.1 Use appropriate grammar and vocabulary in oral and in written language tasks", ma: "(c) Describe events (e.g., general elections, state funerals, world cup) using correct grammar and vocabulary", mth: "Brainstorming: Guide the students through brainstorming ideas on the main issues to include when describing provided events and presenting them to the class; Talk show: Guide the students through preparing scripts for talk shows to describe events and participating in the talk shows; Description: Guide the students through describing events orally and in writing using correct grammar and vocabulary", ass: "Events are described by using correct grammar and vocabulary", res: "Written texts of different types, dictionaries, encyclopaedias, oral texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 43; TIE Student's Book Form Three, Ch. 2 (pp. 11-31)" },
+  { term: "Term I", month: "February", wk: "8", date: "24/02/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.1 Read texts for comprehension", ma: "(a) Distinguish facts from opinions within a given text", mth: "Questions and answers: Present statements in class and ask the students to decide whether the statements are facts or opinions and give reasons for their responses; Reading: Guide the students through extracting parts which represent facts and opinions in written texts; Pair work: Guide the students in pairs through writing short passages by including facts and opinions", ass: "Facts and opinions within a given text are distinguished correctly", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 43; TIE Student's Book Form Three, Ch. 3 (pp. 32-44)" },
+  { term: "Term I", month: "March", wk: "9", date: "01/03/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.1 Read texts for comprehension", ma: "(b) Express connotative meanings of words in relation to a text", mth: "Discussion: Guide the students through discussing and providing examples of connotative meanings of words in relation to the texts read, interpreting such meanings and presenting the work to the class", ass: "Connotative meanings of words in relation to a text are expressed appropriately", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 44; TIE Student's Book Form Three, Ch. 3 (pp. 32-44)" },
+  { term: "Term I", month: "March", wk: "10", date: "08/03/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.1 Read texts for comprehension", ma: "(c) Paraphrase a given text", mth: "Brainstorming: Guide the students through brainstorming ideas on the differences between paraphrasing and summarising and presenting such differences to the class; Snowball discussions: Guide the students through the snowball discussions to discuss the techniques for paraphrasing; Paraphrasing: Guide the students through paraphrasing texts from different sources orally and in writing using appropriate techniques", ass: "A given text is paraphrased correctly", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 44; TIE Student's Book Form Three, Ch. 3 (pp. 32-44)" },
+  { term: "Term I", month: "March", wk: "10-11", date: "12/03/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.2 Comprehend oral messages with increasing difficulty", ma: "(a) Discuss information from various oral sources", mth: "Discussions: Read passages aloud and play recorded information. Then, guide the students through discussing the information heard and presenting the work to the class; Interview: Guide the students in pairs or groups through participating in interviews on topical issues; Project work: Ask the students to listen to and watch various oral sources (radio, TV), discuss the information heard, and present their work to the class", ass: "Information from various oral sources is discussed appropriately", res: "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, p. 45; TIE Student's Book Form Three, Ch. 4 (pp. 45-47)" },
+  { term: "Term I", month: "March", wk: "11", date: "17/03/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.2 Comprehend oral messages with increasing difficulty", ma: "(b) Respond to various oral messages", mth: "Roleplay: Guide the students through roleplay to respond to oral instructions (e.g., instruction manual and computer application), announcements and advertisements; Interviews: Guide the students through preparing and participating in field specific interviews (e.g., journalism, sports, and politics)", ass: "Various oral messages are responded to accordingly", res: "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, p. 45; TIE Student's Book Form Three, Ch. 4 (pp. 45-47)" },
+  { term: "Term I", month: "March", wk: "12", date: "22/03/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.2 Comprehend oral messages with increasing difficulty", ma: "(c) Make comments on oral messages", mth: "Investigation: Guide the students in pairs or groups through investigating techniques to comment on messages and presenting them to the class; Songs/reading aloud: Sing a song or read aloud a text for students to listen. Then, guide them in groups through commenting on its messages and presenting their comments to the class; Presentation: Play a recorded presentation/speech for students to listen to and guide them in groups through commenting on its messages and presenting it to the class", ass: "Oral messages are commented on precisely", res: "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, p. 46; TIE Student's Book Form Three, Ch. 4 (pp. 45-47)" },
+  { isBreak: true, text: "TERM I MID-TERM BREAK & ASSESSMENTS (25/03/2027 – 04/04/2027)" },
+  { term: "Term I", month: "April", wk: "14", date: "05/04/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(a) Express ideas, opinions and facts in mass communication contexts", mth: "Talk show: Guide the students through TV or radio talk show to express their ideas, opinions and facts on a controversial or opinion topic; Discussion: Guide the students through discussing a controversial or opinion topic by expressing their ideas, opinions and facts in writing and publishing their works on social media or in the school magazine", ass: "Opinions and facts in mass communication are expressed clearly", res: "Dictionaries, a variety of texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, p. 46; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "April", wk: "14-15", date: "09/04/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(b) Use and interpret appropriate non-verbal cues in mass communication", mth: "Watching TV programmes/shows: Guide the students through watching TV programmes/shows, identifying and interpreting non-verbal cues used in the programmes/shows, and presenting their work to the class; Group work: Guide the students in groups through using non-verbal cues in writing information and presenting their work to the class", ass: "Non-verbal cues in mass communication are interpreted and used appropriately", res: "Dictionaries, a variety of texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 47; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "April", wk: "15", date: "14/04/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(c) Use appropriate language to respond to contextualised public messages (e.g., responding to criticism, accomplishment)", mth: "Brainstorming: Guide the students through brainstorming ideas on the criticisms, accomplishment they/others have experienced and how they responded to them, and presenting the work to the class; Group work: Guide the students in groups by taking turns through expressing their personal experiences, criticising and responding to criticisms appropriately", ass: "Contextualized public messages are responded to by using appropriate language", res: "Dictionaries, a variety of texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 47; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "April", wk: "16", date: "19/04/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(d) Use appropriate language in public communication settings, (e.g., interviews, presentations)", mth: "Interview: Guide the students through preparing and participating in interviews (e.g., panel interview, job interview, group interview, community interview); Presentations: Guide the students through preparing and making presentations on various topics; Debate: Guide the students through preparing debates and participating in such debates", ass: "Language in public communication/settings is used appropriately", res: "Dictionaries, a variety of texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 48; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "April", wk: "16", date: "22/04/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(e) Express appreciation of other people's ideas in public communication", mth: "Gallery walk: Guide the students in groups through gallery walk to discuss and present words/expressions used in appreciating other people's ideas; Dialogue: Guide the students through preparing and acting out a dialogue whose participants appreciate each other's ideas", ass: "Appreciations of other people's ideas in public communication are expressed suitably", res: "Dictionaries, a variety of texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 48; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "April", wk: "17", date: "27/04/2027", pds: 2, mc: "3.0 Comprehend oral and written information", sc: "3.3 Respond appropriately in a variety of oral and written communication contexts", ma: "(f) Evaluate information received through mass communication", mth: "TIPS: Guide the students through TIPS to identify issues to consider in evaluating information from mass communication (e.g., radio, television, newspapers, magazines, and social media); Modelling: Show the students how to evaluate information from mass communication; Shared practice & Collaborative/independent practice: Evaluate information from newspapers, magazines, or radio/TV", ass: "Information received through mass communication is evaluated appropriately", res: "Dictionaries, a variety of texts, audio and audio-visual materials", ref: "TIE (2023) English Syllabus Form I-IV, p. 49; TIE Student's Book Form Three, Ch. 5 (pp. 48-58)" },
+  { term: "Term I", month: "May", wk: "18", date: "03/05/2027", pds: 4, mc: "3.0 Comprehend oral and written information", sc: "3.4 Construct meaning from a variety of texts", ma: "(a) Compare ideas from various texts", mth: "Brainstorming: Guide the students through brainstorming how to compare ideas from various texts and presenting their work to the class; Close reading: Provide the students with various texts to read and guide them through comparing ideas from the texts read", ass: "Ideas from various texts are compared correctly", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 50; TIE Student's Book Form Three, Ch. 6 (pp. 59-67)" },
+  { term: "Term I", month: "May", wk: "19", date: "10/05/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.4 Construct meaning from a variety of texts", ma: "(b) Read and generate meanings from a variety of texts", mth: "Pair work: Guide the students in pairs through identifying different types of meaning and presenting their works to the class; Discussion: Guide the students through reading a variety of texts, discussing different meanings contained in the texts and presenting their works to the class", ass: "Meanings from a variety of texts are generated", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 50; TIE Student's Book Form Three, Ch. 6 (pp. 59-67)" },
+  { term: "Term I", month: "May", wk: "19-20", date: "14/05/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.4 Construct meaning from a variety of texts", ma: "(c) Infer meanings of unfamiliar words from a variety of texts", mth: "Modelling: Show the students how to infer meanings of unfamiliar words from a variety of texts (Use different clues, including contextual meaning); Collaborative and independent practice: Guide the students in groups and individually through inferring meanings of unfamiliar words using insights from the texts read", ass: "Meanings of unfamiliar words from a variety of texts are inferred correctly", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 50; TIE Student's Book Form Three, Ch. 6 (pp. 59-67)" },
+  { term: "Term I", month: "May", wk: "20", date: "19/05/2027", pds: 3, mc: "3.0 Comprehend oral and written information", sc: "3.4 Construct meaning from a variety of texts", ma: "(d) Paraphrase textual information from multiple sources", mth: "I do, we do, you do: Modelling: Show the students how to paraphrase textual information from multiple sources using different techniques; Shared practice & Collaborative and independent practice: Guide the students in groups and individually through paraphrasing textual information from multiple sources using different techniques", ass: "Textual information from multiple sources is paraphrased properly", res: "Books, dictionaries, encyclopaedia, newspaper articles, journals", ref: "TIE (2023) English Syllabus Form I-IV, p. 51; TIE Student's Book Form Three, Ch. 6 (pp. 59-67)" },
+  { isBreak: true, text: "TERM I TERMINAL EXAMS & JUNE HOLIDAY (24/05/2027 – 11/07/2027)" },
+  { term: "Term II", month: "July", wk: "28", date: "12/07/2027", pds: 4, mc: "4.0 Communicate effectively in different contexts", sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", ma: "(a) Express opinions through debates, dialogues and impromptu speeches using formulaic language (e.g., In my opinion..., personally..., I think..., I would say..., In my view...)", mth: "Debate: Guide the students through using formulaic language to give their opinions in debates; Dialogue: Guide the students through reading aloud and acting out a dialogue with an opinion topic; Delivering impromptu speeches: Guide the students through delivering impromptu speeches on opinion topics using formulaic language", ass: "Opinions are expressed through debates, dialogues, and impromptu speeches using formulaic language", res: "Speakers, recorded materials (audio/video clips, recorded stories) on various situations", ref: "TIE (2023) English Syllabus Form I-IV, p. 51; TIE Student's Book Form Three, Ch. 7 (pp. 68-95)" },
+  { term: "Term II", month: "July", wk: "29", date: "19/07/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", ma: "(b) Present facts logically using appropriate formulaic language (e.g., due to the fact that..., it is true that..., the bottom line is..., the reality is..., in fact...actually... according to...)", mth: "Presentation: Guide the students through preparing and making presentations with factual information using formulaic language; Debate: Guide the students through participating in debates and using formulaic language to present facts", ass: "Facts are logically presented using appropriate formulaic language", res: "Speakers, recorded materials (audio/video clips, recorded stories) on various situations", ref: "TIE (2023) English Syllabus Form I-IV, p. 52; TIE Student's Book Form Three, Ch. 7 (pp. 68-95)" },
+  { term: "Term II", month: "July", wk: "29-30", date: "23/07/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", ma: "(c) Describe conditions about various situations and circumstances (structure: conditional sentences)", mth: "Investigation: Guide the students through investigating the structure of conditional sentences; Chain conditionals (Conditional train), Pelmanism game, Mill drill questionnaire, Group discussion (roleplay), and Songs with conditionals", ass: "Conditions about various situations and circumstances are described appropriately", res: "Speakers, recorded materials (audio/video clips, recorded stories) on various situations", ref: "TIE (2023) English Syllabus Form I-IV, pp. 52-53; TIE Student's Book Form Three, Ch. 7 (pp. 68-95)" },
+  { term: "Term II", month: "July", wk: "30", date: "28/07/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", ma: "(d) Ask and respond to questions in interview sessions (e.g., job interview, panel interview, TV/radio interview)", mth: "Modelling: Use recorded interview sessions on different topics to model students on how to ask and respond to interview questions; Interview/roleplay: Guide the students through engaging in interviews by roleplaying the role of interviewees and interviewers", ass: "Interview questions are asked and responded to correctly", res: "Speakers, recorded materials (audio/video clips, recorded stories) on various situations", ref: "TIE (2023) English Syllabus Form I-IV, p. 53; TIE Student's Book Form Three, Ch. 7 (pp. 68-95)" },
+  { term: "Term II", month: "August", wk: "31", date: "02/08/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", ma: "(e) Describe activities and events of a social or cultural nature (e.g., celebrations, parades, accidents, elections, funerals, sport and games) using different tenses", mth: "Description: Guide the students in groups to take turns and describe orally social and cultural activities, or events they have participated in or witnessed. Then, guide them through describing orally such activities and events in the classroom.", ass: "Social-cultural activities and events are described properly", res: "Speakers, recorded materials (audio/video clips, recorded stories) on various situations", ref: "TIE (2023) English Syllabus Form I-IV, p. 54; TIE Student's Book Form Three, Ch. 7 (pp. 68-95)" },
+  { term: "Term II", month: "August", wk: "32", date: "09/08/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", ma: "(a) Write a letter to the editor, an order letter and a complaint letter (structure: Dear editor.., I would like to order...., We are glad to place our first order..., I am writing to complain about...)", mth: "Observation and discussion: Guide the students through studying letters to the editor, order letters and complaint letters and discussing important considerations when writing such letters; Collaborative and independent practice: Guide the students in groups and individually through writing letters using appropriate grammar and vocabulary", ass: "Letter to the editor, order and complaint letters are written correctly", res: "Relevant texts, dictionaries, samples of letter to the editor, order and complaint letters", ref: "TIE (2023) English Syllabus Form I-IV, p. 54; TIE Student's Book Form Three, Ch. 8 (pp. 96-114)" },
+  { term: "Term II", month: "August", wk: "32-33", date: "13/08/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", ma: "(b) Write reports on various events (e.g., sports, graduation, study tours)", mth: "Observation/team building game: Guide the students through studying reports on various events, discussing their different aspects, including parts of the reports and the language used and presenting their work to the class; Project activity: Guide the students through observing live events or participating in such events, writing reports on them, and presenting the work to the class", ass: "Reports on various events are written appropriately", res: "Relevant texts, dictionaries, samples of event reports", ref: "TIE (2023) English Syllabus Form I-IV, p. 55; TIE Student's Book Form Three, Ch. 8 (pp. 96-114)" },
+  { term: "Term II", month: "August", wk: "33", date: "18/08/2027", pds: 3, mc: "4.0 Communicate effectively in different contexts", sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", ma: "(c) Write biographies (structure: past and present tense, third person)", mth: "Biographies: Guide the students through reading and summarising biographies of famous people in writing; Biography graphic organisers: Guide the students through the use of biography graphic organisers to write biographies of famous people", ass: "Biographies are written correctly", res: "Relevant texts, dictionaries, sample biographies", ref: "TIE (2023) English Syllabus Form I-IV, p. 55; TIE Student's Book Form Three, Ch. 8 (pp. 96-114)" },
+  { isBreak: true, text: "TERM II MID-TERM BREAK (27/08/2027 – 12/09/2027)" },
+  { term: "Term II", month: "September", wk: "37", date: "13/09/2027", pds: 8, mc: "5.0 Provide basic English language services to the community", sc: "5.1 Apply principles of editing and proofreading in a variety of texts", ma: "(a) Recognise basic principles, (b) Describe main steps, (c) Describe methods & (d) Edit and proofread simple and short texts in a school context (e.g., laboratory rules, announcements)", mth: "Snowball discussions, Assignment, Description, Modelling, Shared practice & Collaborative and independent practice: Provide the students in pairs and individually with simple and short texts in the school context and guide them through editing and proofreading the texts", ass: "The basic principles and main steps of editing and proofreading are recognised and applied appropriately to simple texts in the school context", res: "Relevant texts, school rules and regulations, fliers, user manuals, various essays/compositions, dictionaries", ref: "TIE (2023) English Syllabus Form I-IV, pp. 56-57; TIE Student's Book Form Three, Ch. 9 (pp. 115-122)" },
+  { term: "Term II", month: "September", wk: "38-39", date: "23/09/2027", pds: 9, mc: "5.0 Provide basic English language services to the community", sc: "5.2 Apply principles of interpretation to provide simple authentic interpretations", ma: "(a) Explain concept of interpretation, (b) Elaborate principles & (c) Interpret a short simple text in a school context (e.g., greetings, self introductions) (English to Kiswahili and vice versa)", mth: "Know Want Learned (KWL) chart, Group work, Information search, and Simultaneous and consecutive interpretation: Guide the students in pairs through interpreting messages in the school context using simultaneous and consecutive interpretation", ass: "Concept and principles of interpretation are explained; Short messages in the school context are interpreted appropriately", res: "Dictionaries, oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", ref: "TIE (2023) English Syllabus Form I-IV, pp. 57-58; TIE Student's Book Form Three, Ch. 10 (pp. 123-127)" },
+  { term: "Term II", month: "October", wk: "40-41", date: "05/10/2027", pds: 9, mc: "5.0 Provide basic English language services to the community", sc: "5.3 Apply principles of translation to produce simple authentic translation", ma: "(a) Explain concept of translation, (b) Elaborate principles & (c) Translate a simple short text in a school context (e.g., laboratory rules, timetables, joining instructions) (English to Kiswahili and vice versa)", mth: "Brainstorming, Discussion, and I do, we do, you do (Modelling, Shared practice, Collaborative and independent practice): Guide the students in groups and individually through translating texts in the school context using communicative translation", ass: "Concept and principles of translation are elaborated; Texts in the school context are translated correctly", res: "Dictionaries, a variety of texts", ref: "TIE (2023) English Syllabus Form I-IV, pp. 58-59; TIE Student's Book Form Three, Ch. 11 (pp. 128-134)" },
+  { term: "Term II", month: "October", wk: "42", date: "18/10/2027", pds: 15, mc: "6.0 Appreciate and create literary works", sc: "6.1 Appreciate the aesthetics and value of literature", ma: "(a) Assess the language used in selected poems and plays & (b) Compare own values and perspectives with those implied in selected poems and plays", mth: "Brainstorming, Shared practice, Collaborative and independent practice, TIPS, and Pair work: Guide the students in pairs through comparing own values and perspectives with those implied in the selected poems and plays, and presenting their work to the class", ass: "The language used in selected poems and plays is assessed appropriately; Own values and perspectives are compared appropriately", res: "Literary texts, audio/audio-visual materials, artistic drawings, dictionaries", ref: "TIE (2023) English Syllabus Form I-IV, pp. 59-60; TIE Student's Book Form Three, Ch. 13 (pp. 159-167)" },
+  { term: "Term II", month: "October", wk: "43", date: "26/10/2027", pds: 9, mc: "6.0 Appreciate and create literary works", sc: "6.2 Evaluate the context in which literary texts are written, read and understood", ma: "(a) Assess socio-political and cultural contexts, (b) Examine socio-political, economic and cultural issues & (c) Relate the context of the story in selected poems and plays with real life experiences", mth: "Information search, Group work, Collaborative practice, Brainstorming, and Pair work: Guide the students in pairs through identifying the context of the story in the selected poems and plays, relating such context with their life experiences and presenting their work to the class", ass: "Socio-political, economic and cultural contexts and issues are assessed and examined; Context is related properly with real-life experiences", res: "A variety of literary texts, dictionaries", ref: "TIE (2023) English Syllabus Form I-IV, pp. 60-61; TIE Student's Book Form Three, Ch. 14 (pp. 168-175)" },
+  { term: "Term II", month: "November", wk: "44", date: "02/11/2027", pds: 17, mc: "6.0 Appreciate and create literary works", sc: "6.3 Analyse genres of literature and appreciate their conventions", ma: "(a) Describe different genres of written literature and their conventions, (b) Analyse techniques of critiquing poems and plays & (c) Critique selected poems and plays based on form and content", mth: "Two Truths and a Lie, Discussion/Group work, Information search, Pair work, and Brainstorming: Guide the students in groups critiquing poems and plays based on form and content", ass: "Different genres and conventions are described; Techniques are analysed; Poems and plays are clearly critiqued based on form and content", res: "A variety of literary texts, dictionaries", ref: "TIE (2023) English Syllabus Form I-IV, pp. 62-63; TIE Student's Book Form Three, Ch. 12 (pp. 135-158)" },
+  { term: "Term II", month: "November", wk: "45", date: "10/11/2027", pds: 13, mc: "6.0 Appreciate and create literary works", sc: "6.4 Create simple literary works", ma: "(a) Compose free verse poems on various topics using literary language & (b) Publish the poems on various platforms (e.g., note boards and online platforms)", mth: "Think-aloud-pair problem solving, Collaborative and independent practice: Guide the students in groups and individually through composing free verse poems on various topics using literary language; Publishing: Guide the students through publishing their poems composed on various platforms", ass: "Topics for composing poems are identified appropriately; Poems are published properly on various platforms", res: "Literary texts, audio/audio-visual materials, artistic drawings, dictionaries", ref: "TIE (2023) English Syllabus Form I-IV, p. 63; TIE Student's Book Form Three, Ch. 15 (pp. 176-184)" },
+  { isBreak: true, text: "TERM II ANNUAL EXAMS & CLOSING (15/11/2027 – 03/12/2027)" }
+];
+
+let currentTab = "lp";
+function switchTab(t) {
+  currentTab = t;
+  document.getElementById("tabLP").classList.toggle("active", t === "lp");
+  document.getElementById("tabSW").classList.toggle("active", t === "sw");
+  document.getElementById("lpView").classList.toggle("hidden", t !== "lp");
+  document.getElementById("swView").classList.toggle("hidden", t !== "sw");
+  ["lpOnly1","lpOnly2","lpOnly3","lpOnly4","lpOnly5"].forEach(id => document.getElementById(id).classList.toggle("hidden", t !== "lp"));
+}
+
+function init() {
+  if (localStorage.getItem("tie_f3_school")) document.getElementById("inSchool").value = localStorage.getItem("tie_f3_school");
+  if (localStorage.getItem("tie_f3_teacher")) document.getElementById("inTeacher").value = localStorage.getItem("tie_f3_teacher");
+  if (localStorage.getItem("tie_f3_sub")) document.getElementById("inSubject").value = localStorage.getItem("tie_f3_sub");
+  if (localStorage.getItem("tie_f3_rg")) document.getElementById("rg").value = localStorage.getItem("tie_f3_rg");
+  if (localStorage.getItem("tie_f3_rb")) document.getElementById("rb").value = localStorage.getItem("tie_f3_rb");
+
+  const sel = document.getElementById("inLesson");
+  const tbody = document.getElementById("swBody");
+  F3_DATA.forEach((row, idx) => {
+    if (row.isBreak) {
+      const tr = document.createElement("tr"); tr.className = "break-row";
+      tr.innerHTML = `<td colspan="11">${row.text}</td>`; tbody.appendChild(tr);
+    } else {
+      const opt = document.createElement("option");
+      opt.value = idx; opt.textContent = `${row.term} | Wk ${row.wk} | ${row.ma.substring(0, 68)}...`;
+      sel.appendChild(opt);
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${row.term}<br>${row.month}</td><td class="center">${row.wk}</td><td>${row.date}</td><td>${row.mc}</td><td>${row.sc}</td><td>${row.ma}</td><td>${row.mth}</td><td>${row.ass}</td><td>${row.res}</td><td>${row.ref}</td><td class="center">${row.pds}</td>`;
+      tbody.appendChild(tr);
+    }
+  });
+  render();
+}
+
+function saveAndRender() {
+  localStorage.setItem("tie_f3_school", document.getElementById("inSchool").value);
+  localStorage.setItem("tie_f3_teacher", document.getElementById("inTeacher").value);
+  localStorage.setItem("tie_f3_sub", document.getElementById("inSubject").value);
+  localStorage.setItem("tie_f3_rg", document.getElementById("rg").value);
+  localStorage.setItem("tie_f3_rb", document.getElementById("rb").value);
+  render();
+}
+
+function clearSaved() {
+  ["tie_f3_school","tie_f3_teacher","tie_f3_sub","tie_f3_rg","tie_f3_rb"].forEach(k => localStorage.removeItem(k));
+  document.getElementById("inSchool").value = ""; document.getElementById("inTeacher").value = "";
+  document.getElementById("rg").value = ""; document.getElementById("rb").value = "";
+  render();
+}
+
+function render() {
+  const sch = document.getElementById("inSchool").value, tch = document.getElementById("inTeacher").value, sub = document.getElementById("inSubject").value;
+  document.getElementById("outSchool").textContent = "Name of School: " + sch;
+  document.getElementById("outTeacher").textContent = "Teacher's Name: " + tch;
+  document.getElementById("swSchool").textContent = "Name of School: " + sch;
+  document.getElementById("swTeacher").textContent = "Teacher's Name: " + tch;
+  document.getElementById("swSub").textContent = `Subject: ${sub} | Form: Form Three | Periods/Week: 5`;
+
+  const item = F3_DATA[document.getElementById("inLesson").value || 0];
+  const dur = document.getElementById("inDuration").value;
+  const makeup = document.getElementById("inMakeup").value.trim();
+
+  document.getElementById("outFormSub").innerHTML = `Form: Form Three &nbsp;&nbsp;&nbsp; Subject: ${sub}`;
+  document.getElementById("outTimeDate").innerHTML = `Time: ${dur} Minutes (${dur === "80" ? "Double" : "Single"} Period) &nbsp;&nbsp;&nbsp; Date: ${makeup || item.date}`;
+
+  const rg = document.getElementById("rg").value, rb = document.getElementById("rb").value;
+  const pg = document.getElementById("pg").value, pb = document.getElementById("pb").value;
+  document.getElementById("oRG").textContent = rg; document.getElementById("oRB").textContent = rb;
+  document.getElementById("oRT").textContent = (rg !== "" || rb !== "") ? (Number(rg) + Number(rb)) : "";
+  document.getElementById("oPG").textContent = pg; document.getElementById("oPB").textContent = pb;
+  document.getElementById("oPT").textContent = (pg !== "" || pb !== "") ? (Number(pg) + Number(pb)) : "";
+
+  document.getElementById("oMC").textContent = item.mc;
+  document.getElementById("oSC").textContent = item.sc;
+  document.getElementById("oMA").textContent = item.ma;
+  const cleanGoal = item.ma.replace(/^\([a-z]\)\s*/i, "");
+  document.getElementById("oSA").textContent = `Within ${dur} minutes, students should be able to ${cleanGoal.charAt(0).toLowerCase() + cleanGoal.slice(1)}.`;
+  document.getElementById("oRes").textContent = item.res;
+  document.getElementById("oRef").textContent = item.ref;
+  document.getElementById("oAss").textContent = item.ass;
+
+  document.getElementById("tIntro").textContent = dur === "80" ? 10 : 5;
+  document.getElementById("tDev").textContent = dur === "80" ? 30 : 15;
+  document.getElementById("tDes").textContent = dur === "80" ? 20 : 10;
+  document.getElementById("tReal").textContent = dur === "80" ? 20 : 10;
+
+  document.getElementById("it").textContent = "Introduce the activity and brainstorm key concepts related to " + cleanGoal.substring(0, 60) + ".";
+  document.getElementById("il").textContent = "Listen attentively, respond to introductory questions, and share prior knowledge.";
+  document.getElementById("dt").textContent = item.mth;
+  document.getElementById("dl").textContent = "Actively participate in the guided tasks, discussions, and exercises to achieve the competence.";
+  document.getElementById("rt").textContent = "Observe presentations/written outputs and verify mastery using assessment criteria.";
+  document.getElementById("rl").textContent = "Present group/pair work, answer follow-up questions, and complete summary tasks.";
+  document.getElementById("oRem").textContent = document.getElementById("inRemarks").value;
+}
+
+function exportWord() {
+  const area = currentTab === "lp" ? document.getElementById("lpExportArea").innerHTML : document.getElementById("swExportArea").innerHTML;
+  const orient = currentTab === "lp" ? "portrait" : "landscape";
+  const fname = currentTab === "lp" ? "TIE_Form3_Lesson_Plan.doc" : "TIE_Form3_Scheme_of_Work_2027.doc";
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page{size:${orient};margin:1.2cm 1.2cm 1.2cm 2.5cm;}body{font-family:Arial,sans-serif;font-size:11pt;}table{width:100%;border-collapse:collapse;margin-bottom:8pt;}th,td{border:1px solid #000;padding:4pt 6pt;vertical-align:top;}th{background:#D9E1F2;}</style></head><body>${area}</body></html>`;
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = fname; a.click();
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>

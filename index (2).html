@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIE English Language Lesson Plan & Scheme App (Form I–IV)</title>
+<style>
+  :root {
+    --primary: #1F4E78;
+    --primary-light: #2E6DA4;
+    --accent: #D9E1F2;
+    --bg: #F4F6F9;
+    --card-bg: #FFFFFF;
+    --text: #111827;
+    --muted: #4B5563;
+    --border: #D1D5DB;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .header {
+    background: var(--primary);
+    color: #fff;
+    padding: 20px 18px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(31, 78, 120, 0.18);
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    letter-spacing: 0.3px;
+  }
+  .header p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.92;
+  }
+  .profile-box {
+    background: var(--card-bg);
+    padding: 16px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+  }
+  .profile-box h2 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    font-size: 11px;
+    background: var(--accent);
+    color: var(--primary);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: bold;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #374151;
+  }
+  input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #9CA3AF;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-clear {
+    background: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .card {
+    display: block;
+    text-decoration: none;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left: 6px solid var(--primary);
+    border-radius: 12px;
+    padding: 16px;
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .card:active, .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(31, 78, 120, 0.14);
+    border-color: var(--primary-light);
+  }
+  .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .form-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--primary);
+  }
+  .pill {
+    background: var(--accent);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .card p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>TIE English Language Suite (Form I–IV)</h1>
+    <p>2023 Competence-Based Syllabus • Automated Lesson Plans & 2027 Schemes of Work</p>
+  </div>
+
+  <div class="profile-box">
+    <h2>
+      <span>School & Teacher Setup</span>
+      <span class="badge" id="saveStatus">Auto-Saved Offline</span>
+    </h2>
+    <div class="grid">
+      <div>
+        <label for="sharedSchool">Name of School</label>
+        <input type="text" id="sharedSchool" placeholder="Enter school name..." oninput="saveProfile()">
+      </div>
+      <div>
+        <label for="sharedTeacher">Teacher's Name</label>
+        <input type="text" id="sharedTeacher" placeholder="Enter teacher's name..." oninput="saveProfile()">
+      </div>
+      <div>
+        <label for="sharedSubject">Subject</label>
+        <input type="text" id="sharedSubject" value="English Language" oninput="saveProfile()">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-clear" onclick="clearProfile()">Reset / Clear School & Teacher Info</button>
+    </div>
+  </div>
+
+  <div class="cards">
+    <a class="card" href="index_form1.html">
+      <div class="card-top">
+        <span class="form-title">Form One (Form I)</span>
+        <span class="pill">36 Syllabus Activities</span>
+      </div>
+      <p>Table 3 (pp. 8–24) • Automated Lesson Plan (40/80 min, Make-Up Date, % Remarks) & Full 2027 Scheme of Work.</p>
+    </a>
+
+    <a class="card" href="index_form2.html">
+      <div class="card-top">
+        <span class="form-title">Form Two (Form II)</span>
+        <span class="pill">30 Syllabus Activities</span>
+      </div>
+      <p>Table 4 (pp. 25–40) & Student's Book Form Two • Automated Lesson Plan & Full 2027 Scheme of Work.</p>
+    </a>
+
+    <a class="card" href="index_form3.html">
+      <div class="card-top">
+        <span class="form-title">Form Three (Form III)</span>
+        <span class="pill">35 Syllabus Activities</span>
+      </div>
+      <p>Table 5 (pp. 41–63) & Student's Book Form Three • Automated Lesson Plan & Full 2027 Scheme of Work.</p>
+    </a>
+
+    <a class="card" href="index_form4.html">
+      <div class="card-top">
+        <span class="form-title">Form Four (Form IV)</span>
+        <span class="pill">25 Syllabus Activities</span>
+      </div>
+      <p>Table 6 (pp. 64–83) & Student's Book Form Four • Automated Lesson Plan & Full 2027 Scheme of Work.</p>
+    </a>
+  </div>
+
+  <div class="footer-note">
+    Place <b>index.html</b>, <b>index_form1.html</b>, <b>index_form2.html</b>, <b>index_form3.html</b>, and <b>index_form4.html</b> in the same folder (or <code>app/src/main/assets/</code> in Android Studio).
+  </div>
+</div>
+
+<script>
+const KEYS = {
+  school: ["tie_school_f1", "tie_school_f2", "tie_school_f3", "tie_school_f4", "tie_school"],
+  teacher: ["tie_teacher_f1", "tie_teacher_f2", "tie_teacher_f3", "tie_teacher_f4", "tie_teacher"],
+  subject: ["tie_subject_f1", "tie_subject_f2", "tie_subject_f3", "tie_subject_f4", "tie_subject"]
+};
+
+function loadProfile() {
+  const s = localStorage.getItem("tie_school") || localStorage.getItem("tie_school_f1") || "St. Caroli Secondary School";
+  const t = localStorage.getItem("tie_teacher") || localStorage.getItem("tie_teacher_f1") || "Wapalila Alex";
+  const sub = localStorage.getItem("tie_subject") || "English Language";
+  document.getElementById("sharedSchool").value = s;
+  document.getElementById("sharedTeacher").value = t;
+  document.getElementById("sharedSubject").value = sub;
+  syncAllKeys(s, t, sub);
+}
+
+function syncAllKeys(s, t, sub) {
+  KEYS.school.forEach(k => localStorage.setItem(k, s));
+  KEYS.teacher.forEach(k => localStorage.setItem(k, t));
+  KEYS.subject.forEach(k => localStorage.setItem(k, sub));
+}
+
+function saveProfile() {
+  const s = document.getElementById("sharedSchool").value;
+  const t = document.getElementById("sharedTeacher").value;
+  const sub = document.getElementById("sharedSubject").value;
+  syncAllKeys(s, t, sub);
+  const badge = document.getElementById("saveStatus");
+  badge.textContent = "Saved!";
+  setTimeout(() => { badge.textContent = "Auto-Saved Offline"; }, 1200);
+}
+
+function clearProfile() {
+  document.getElementById("sharedSchool").value = "";
+  document.getElementById("sharedTeacher").value = "";
+  document.getElementById("sharedSubject").value = "English Language";
+  syncAllKeys("", "", "English Language");
+  const badge = document.getElementById("saveStatus");
+  badge.textContent = "Cleared!";
+  setTimeout(() => { badge.textContent = "Auto-Saved Offline"; }, 1200);
+}
+
+loadProfile();
+</script>
+</body>
+</html>

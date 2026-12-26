@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Form One English Scheme & Lesson Plan App (2023 TIE Syllabus)</title>
+<style>
+  :root { --primary: #1F4E78; --accent: #D9E1F2; --bg: #F2F5F9; --border: #111; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", Times, serif; margin: 0; padding: 10px; background: var(--bg); color: #111; }
+  .panel { font-family: Arial, sans-serif; background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab-btn { flex: 1; padding: 10px; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-weight: bold; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #333; }
+  input, select { width: 100%; padding: 7px 8px; border: 1px solid #bbb; border-radius: 6px; font-size: 13.5px; }
+  .att-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .btn-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-top: 12px; }
+  .btn { border: none; padding: 11px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; color: #fff; }
+  .btn-print { background: #1F4E78; }
+  .btn-word { background: #217346; }
+  .btn-clear { background: #8B2635; }
+  .sheet { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 960px; margin: auto; }
+  .lp-title { text-align: center; font-size: 18px; font-weight: bold; margin: 0 0 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .meta-line { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: bold; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12.5px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--accent); text-align: center; font-weight: bold; }
+  .lbl { width: 27%; background: #F2F4F8; font-weight: bold; }
+  .center { text-align: center; }
+  .scheme-wrap { overflow-x: auto; }
+  .scheme-table th, .scheme-table td { font-size: 11px; padding: 5px; }
+  .break-row td { background: #FFF2CC; font-weight: bold; text-align: center; }
+  .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; font-size: 12.5px; }
+  .hidden { display: none !important; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 10mm 10mm 10mm 24mm; }
+    body { background: #fff; padding: 0; margin: 0; }
+    .panel { display: none !important; }
+    .sheet { box-shadow: none; padding: 0; max-width: 100%; border-radius: 0; }
+    #lpView:not(.hidden) { display: flex !important; flex-direction: column; justify-content: space-between; min-height: 274mm; }
+    #lpView table { margin-bottom: 6px; }
+    #lpView .proc-table { flex-grow: 1; height: 145mm; }
+    #lpView .proc-table td { padding: 8px; }
+    #schemeView:not(.hidden) { zoom: 0.78; }
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="tabs">
+    <button class="tab-btn active" id="tabLP" onclick="switchTab('lp')">1. Auto Lesson Plan (Form I)</button>
+    <button class="tab-btn" id="tabScheme" onclick="switchTab('scheme')">2. Scheme of Work 2027 (All 36 Activities)</button>
+  </div>
+  <div class="grid">
+    <div><label>Name of School</label><input type="text" id="inSchool" oninput="saveAndRender()"></div>
+    <div><label>Teacher's Name</label><input type="text" id="inTeacher" oninput="saveAndRender()"></div>
+    <div><label>Subject</label><input type="text" id="inSubject" oninput="saveAndRender()"></div>
+    <div><label>Select Form One Activity (36 Individual Activities)</label><select id="inLesson" onchange="render()"></select></div>
+    <div>
+      <label>Period Duration</label>
+      <select id="inDuration" onchange="render()">
+        <option value="40">40 Minutes (Single Period)</option>
+        <option value="80">80 Minutes (Double Period)</option>
+      </select>
+    </div>
+    <div><label>Make-Up / Override Date (Optional)</label><input type="text" id="inMakeup" placeholder="e.g. 15/01/2027" oninput="render()"></div>
+    <div>
+      <label>Remarks (Percentage Mastery)</label>
+      <select id="inRemarks" onchange="render()">
+        <option value="80% of the students understood the lesson well, and next period I will continue with the next Main/Specific Competence; for the 20% who did not grasp the lesson well, I will attach them with students who understood well for peer support.">80% Understood / 20% Peer Pairing</option>
+        <option value="90% of the students understood the lesson well, so in the next period I will continue with the next Specific Competence/Activity, while pairing the remaining 10% with peers who mastered the lesson.">90% Understood / 10% Peer Pairing</option>
+        <option value="70% of the students understood the lesson well, so I will proceed to the next activity in the next period and provide targeted remedial exercises to the remaining 30%.">70% Understood / 30% Remedial</option>
+        <option value="60% of the students did not understand the lesson well, so I will repeat and reteach the lesson in the next period using simplified examples and group practice.">60% Did Not Understand (Repeat Lesson)</option>
+        <option value="The lesson was not taught due to a school/public emergency; it has been rescheduled for a compensatory session on the make-up date.">Emergency Reschedule</option>
+      </select>
+    </div>
+  </div>
+  <div class="att-grid">
+    <div><label>Reg. Girls</label><input type="number" id="rg" oninput="saveAndRender()"></div>
+    <div><label>Reg. Boys</label><input type="number" id="rb" oninput="saveAndRender()"></div>
+    <div><label>Pres. Girls</label><input type="number" id="pg" oninput="render()"></div>
+    <div><label>Pres. Boys</label><input type="number" id="pb" oninput="render()"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-print" onclick="doPrint()">Print / Save Current View as PDF</button>
+    <button class="btn btn-word" onclick="exportWord()">Download as MS Word (.doc)</button>
+    <button class="btn btn-clear" onclick="clearSaved()">Reset School / Teacher Info</button>
+  </div>
+</div>
+
+<div class="sheet" id="lpView">
+  <div>
+    <div class="lp-title">LESSON PLAN</div>
+    <div class="meta-line">
+      <span id="outSchool">Name of School: St. Caroli Secondary School</span>
+      <span id="outTeacher">Teacher's Name: Wapalila Alex</span>
+    </div>
+    <div class="meta-line">
+      <span id="outFormSub">Form: Form One &nbsp;&nbsp;&nbsp;&nbsp; Subject: English Language</span>
+      <span id="outTimeDate">Time: 40 Minutes &nbsp;&nbsp;&nbsp;&nbsp; Date: 11/01/2027</span>
+    </div>
+
+    <table>
+      <tr><th colspan="6">Number of students</th></tr>
+      <tr><th colspan="3">Registered</th><th colspan="3">Present</th></tr>
+      <tr><th>Girls</th><th>Boys</th><th>Total</th><th>Girls</th><th>Boys</th><th>Total</th></tr>
+      <tr>
+        <td class="center" id="oRG"></td><td class="center" id="oRB"></td><td class="center" id="oRT"></td>
+        <td class="center" id="oPG"></td><td class="center" id="oPB"></td><td class="center" id="oPT"></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr><td class="lbl">Main Competence:</td><td id="oMC"></td></tr>
+      <tr><td class="lbl">Specific Competence:</td><td id="oSC"></td></tr>
+      <tr><td class="lbl">Main Activity:</td><td id="oMA"></td></tr>
+      <tr><td class="lbl">Specific Activity:</td><td id="oSA"></td></tr>
+      <tr><td class="lbl">Teaching and Learning Resources:</td><td id="oRes"></td></tr>
+      <tr><td class="lbl">References:</td><td id="oRef"></td></tr>
+    </table>
+  </div>
+
+  <table class="proc-table">
+    <tr><th colspan="5">Teaching and Learning Process</th></tr>
+    <tr><th style="width:16%;">Stages</th><th style="width:9%;">Time (Mins)</th><th style="width:28%;">Teaching Activities</th><th style="width:27%;">Learning Activities</th><th style="width:20%;">Assessment Criteria</th></tr>
+    <tr><td><b>Introduction</b></td><td class="center" id="tIntro">5</td><td id="it"></td><td id="il"></td><td rowspan="4" id="oAss"></td></tr>
+    <tr><td><b>Competence Developement</b></td><td class="center" id="tDev">15</td><td id="dt"></td><td id="dl"></td></tr>
+    <tr><td><b>Design</b></td><td class="center" id="tDes">10</td><td>Assign pairs/groups a practical task to apply the learned competence.</td><td>Collaborate in pairs/groups to complete the assigned task.</td></tr>
+    <tr><td><b>Realisation</b></td><td class="center" id="tReal">10</td><td id="rt"></td><td id="rl"></td></tr>
+  </table>
+
+  <table>
+    <tr><td class="lbl">Remarks:</td><td id="oRem"></td></tr>
+  </table>
+</div>
+
+<div class="sheet hidden" id="schemeView">
+  <div class="lp-title" id="schHeaderTitle">SCHEME OF WORK — FORM ONE ENGLISH LANGUAGE (2027)</div>
+  <div class="meta-line">
+    <span id="schSchool">Name of School: St. Caroli Secondary School</span>
+    <span id="schTeacher">Teacher's Name: Wapalila Alex</span>
+  </div>
+  <div class="meta-line">
+    <span>Class: Form One &nbsp;&nbsp;|&nbsp;&nbsp; Periods per Week: 5</span>
+    <span>Syllabus: 2023 TIE Ordinary Secondary Education (Form I–IV)</span>
+  </div>
+  <div class="scheme-wrap">
+    <table class="scheme-table">
+      <thead>
+        <tr>
+          <th>Term</th><th>Month</th><th>Wk</th><th>Dates</th><th>Main Competence</th><th>Specific Competence</th><th>Learning Activities</th><th>Pds</th><th>Suggested Teaching &amp; Learning Methods</th><th>Assessment Criteria</th><th>Suggested Resources</th><th>References</th>
+        </tr>
+      </thead>
+      <tbody id="schemeBody"></tbody>
+    </table>
+  </div>
+  <div class="sign-grid">
+    <div><b>Prepared by (Subject Teacher):</b> ________________________<br><br><b>Signature:</b> _____________________ &nbsp;&nbsp; <b>Date:</b> ______________</div>
+    <div><b>Approved by (Academic Master / HOS):</b> _________________<br><br><b>Signature:</b> _____________________ &nbsp;&nbsp; <b>Date:</b> ______________</div>
+  </div>
+</div>
+
+<script>
+const ROWS = [{"term": "I", "month": "JANUARY", "wk": "2", "dates": "11/01 - 15/01/2027", "mc": "1.0 Manage information search from different sources for lifelong learning", "sc": "1.1 Use ICT tools to search for information from different sources", "la": "(a) Familiarise with various types of search engines (e.g., Google, Google Scholar, Bing)", "p": 9, "methods": "Brainstorming: Guide the students through brainstorming different types of search engines and the information they can search through them. Practical: Guide the students in groups through completing web search tasks to find information on a given topic", "assess": "Various types of search engines are familiarised effectively", "res": "Relevant texts and journals, computers, smartphones, tablets", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 8; TIE Student's Book Form One"}, {"term": "I", "month": "JAN / FEB", "wk": "3 - 4", "dates": "18/01 - 29/01/2027", "mc": "1.0 Manage information search from different sources for lifelong learning", "sc": "1.1 Use ICT tools to search for information from different sources", "la": "(b) Utilise ICT tools to search for general information (e.g., books, journals)", "p": 9, "methods": "Practical: Guide the students through completing web search tasks to find books, journals, articles, and images and storing them for use", "assess": "ICT tools are utilised effectively in searching for general information", "res": "Relevant texts and journals, computers, smartphones, tablets", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 8; TIE Student's Book Form One"}, {"term": "I", "month": "FEBRUARY", "wk": "5", "dates": "01/02 - 05/02/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.1 Develop listening skills", "la": "(a) Answer questions based on information from presentations/tasks", "p": 4, "methods": "Presentation: Make a presentation on a selected topic to the students and ask them questions. Guide the students in groups through presenting topics and responding to questions from others' presentations", "assess": "Questions based on information from presentations/tasks are answered correctly", "res": "Texts about a wide range of events, recorded materials on various situations, pictures, songs, tongue twisters, and language games", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 8; TIE Student's Book Form One"}, {"term": "I", "month": "FEBRUARY", "wk": "6", "dates": "08/02 - 12/02/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.1 Develop listening skills", "la": "(b) Practise pronunciation of words from oral and audio/audio-visual sources", "p": 4, "methods": "Tongue twisters: Play recorded tongue twisters for students to listen and note down new words they learned to pronounce. Reciting: Guide the students through reciting the tongue twisters by pronouncing words correctly. Songs: Play recorded authentic songs with the appropriate pronunciations for students to listen. Then, guide the students through singing the songs by pronouncing words correctly", "assess": "Pronunciation of words from oral and audio/audio-visual sources is practised appropriately", "res": "Texts about a wide range of events, recorded materials, pictures, songs, tongue twisters, and language games", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 9; TIE Student's Book Form One"}, {"term": "I", "month": "FEBRUARY", "wk": "7", "dates": "15/02 - 19/02/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.1 Develop listening skills", "la": "(c) Write words heard from oral and audio/audio-visual sources", "p": 4, "methods": "Dictation: Guide the students through writing the words heard from audio/audio-visual recordings. Pair work: Guide the students in pairs through writing sentences using the words heard", "assess": "Words heard from oral and audio/audio-visual sources are written", "res": "Texts about a wide range of events, recorded materials, pictures, songs, tongue twisters, and language games", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 9; TIE Student's Book Form One"}, {"term": "I", "month": "FEBRUARY", "wk": "8", "dates": "22/02 - 26/02/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.1 Develop listening skills", "la": "(d) Reproduce messages from oral presentations", "p": 3, "methods": "Imitation: Guide the students through reproducing messages from the information presented orally. Whispering game/Message passing: Guide the students through listening to oral information and passing it on to others", "assess": "Messages from oral presentations are reproduced accurately", "res": "Texts about a wide range of events, recorded materials, pictures, songs, tongue twisters, and language games", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 10; TIE Student's Book Form One"}, {"term": "I", "month": "MARCH", "wk": "9", "dates": "01/03 - 05/03/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency", "la": "(a) Distinguish words with minimal sound distinctions that have different meanings (cut/cat; paper/pepper; date/debt)", "p": 4, "methods": "Word cards: Use an appropriate number of cards to write minimal pairs and ask the students to distinguish their sounds and meanings. Tongue twisters: Guide the students through pronouncing tongue twisters with minimal pairs. Minimal pairs games: Guide the students through pronouncing words with nearly similar sounds by using games (e.g., Is it a pair?, odd one out, minimal pair up, minimal pair slap, minimal pairs pelmanism, and pronunciation journey)", "assess": "Words with minimal sound distinctions that have different meanings are distinguished correctly", "res": "Dictionaries, speakers, written texts, recorded materials on various situations, cards, tongue twisters", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 10; TIE Student's Book Form One"}, {"term": "I", "month": "MARCH", "wk": "10", "dates": "08/03 - 12/03/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency", "la": "(b) Practise pronunciation with proper word stress assignment", "p": 4, "methods": "Mimic: Use ICT to play word pronunciation with appropriate stress placement and ask the students to mimic. Dictionary use: Use a dictionary to show the students how to indicate stress on syllables of words, and guide them through pronouncing the words. Games: Use games like Clap or Clicking fingers on the stressed syllables and mumbling stress pattern", "assess": "Pronunciation with proper word stress assignment is practised appropriately", "res": "Dictionaries, speakers, written texts, recorded materials on various situations, cards, tongue twisters", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 11; TIE Student's Book Form One"}, {"term": "I", "month": "MARCH", "wk": "11", "dates": "15/03 - 19/03/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency", "la": "(c) Practise pronunciation of words with short and long vowels (e.g., sit/seat, hit/heat, pot/port)", "p": 4, "methods": "Mimic: Use ICT to play pronunciation of words with short and long vowels and ask the students to mimic. Games: Use games like 'Same or Different' and 'Pronunciation Maze' to guide the students through pronouncing words with short and long vowels", "assess": "Pronunciation of words with short and long vowels is practised appropriately", "res": "Dictionaries, speakers, written texts, recorded materials on various situations, cards, tongue twisters", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 11; TIE Student's Book Form One"}, {"term": "I", "month": "APRIL", "wk": "14", "dates": "05/04 - 09/04/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency", "la": "(d) Practise pronunciation of unfamiliar sounds (e.g., through the use of tongue twisters, songs, poems)", "p": 3, "methods": "Information search: Guide the students through searching for unfamiliar words from different sources and presenting their work to the class. Tongue twisters: Guide the students through pronouncing tongue twisters with unfamiliar sounds. Songs: Guide the students through singing a song with unfamiliar sounds. Poems: Guide the students through reading aloud and reciting poems with unfamiliar sounds. Mimic: Use ICT to play the pronunciation of unfamiliar sounds and ask the students to mimic", "assess": "Pronunciation of unfamiliar sounds is practised appropriately through the use of various techniques", "res": "Dictionaries, speakers, written texts, recorded materials, cards, tongue twisters", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 12; TIE Student's Book Form One"}, {"term": "I", "month": "APRIL", "wk": "14", "dates": "05/04 - 09/04/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency", "la": "(e) Practise pronunciation of words with similar sounds that have different spellings (e.g., one/won, ewe/you)", "p": 3, "methods": "Drill: Guide the students through choral and individual repetition to pronounce correctly words with similar sounds. Games: Guide the students through pronouncing words with similar sounds but different spellings by using games (e.g., Is it a pair?, odd one out, pelmanism and homophone go fish)", "assess": "Pronunciation of words with similar sounds but different spellings is practised appropriately", "res": "Dictionaries, speakers, written texts, recorded materials, cards, tongue twisters", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 12; TIE Student's Book Form One"}, {"term": "I", "month": "APRIL", "wk": "15 - 16", "dates": "12/04 - 23/04/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.3 Develop vocabulary from conversations and written texts", "la": "(a) Write new vocabulary from conversations and written texts on particular topics (e.g., politics, sports, tourism, agriculture)", "p": 7, "methods": "Discussion: Guide the students through discussing a particular topic and writing the vocabulary heard and their meanings. Dialogue: Guide the students through participating in a dialogue and writing new vocabulary from it. Extensive reading: Guide the students through reading texts to acquire vocabulary for specific fields and writing new vocabulary", "assess": "New vocabulary from conversations and written texts on particular topics are written correctly", "res": "Audio and audio-visual materials, texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 13; TIE Student's Book Form One"}, {"term": "I", "month": "APR / MAY", "wk": "17", "dates": "26/04 - 30/04/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.3 Develop vocabulary from conversations and written texts", "la": "(b) Construct sentences using vocabulary acquired from conversations and written texts", "p": 6, "methods": "Dialogue: Guide the students through acting out a dialogue and constructing sentences using the new vocabulary learned. Debate: Guide the students through participating in a debate and constructing sentences using the new vocabulary learned. Spotting words: Guide the students through identifying new vocabulary from written texts and constructing sentences using the words. Close reading: Guide the students through reading texts and constructing sentences using the new words learned", "assess": "Sentences are constructed correctly using vocabulary acquired from conversations and written texts", "res": "Audio and audio-visual materials, texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 13; TIE Student's Book Form One"}, {"term": "I", "month": "MAY", "wk": "18", "dates": "03/05 - 07/05/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.3 Develop vocabulary from conversations and written texts", "la": "(c) Play vocabulary building games using digital and non-digital resources (e.g., word board games, charades, picture games, flash cards)", "p": 6, "methods": "Games: Guide the students through playing vocabulary building games. Questions and answers: Ask the students some questions about the new vocabulary they have learned. Collaborative practice: Guide the students in pairs/groups through constructing sentences using the new vocabulary they have learned", "assess": "Vocabulary building games are played accurately using digital and non-digital resources", "res": "Audio and audio-visual materials, texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 14; TIE Student's Book Form One"}, {"term": "I", "month": "MAY", "wk": "19", "dates": "10/05 - 14/05/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks", "la": "(a) Express ideas or opinions in contextualised oral and written language tasks using proper grammar and vocabulary (e.g hospital, market, library, bus stop, sport and games)", "p": 6, "methods": "Conversations: Guide the students through expressing their opinions orally and in writing by participating in conversations (e.g., discussion, debate, dialogue, bargaining) on controversial issues. Scenario: Present some controversial cases and ask the students to discuss and express their opinions orally and in writing. Roleplay: Guide the students through roleplaying radio/TV programmes by giving opinions on given topics", "assess": "Ideas or opinions are expressed correctly in contextualised oral and written language tasks using proper grammar and vocabulary", "res": "Audio and audio-visual materials (audio clips, recorded stories), texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 14; TIE Student's Book Form One"}, {"term": "I", "month": "MAY", "wk": "20", "dates": "17/05 - 21/05/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks", "la": "(b) Construct sentences using appropriate grammar and vocabulary relating to a specific context (structure: tenses - simple past, simple present, articles, present progressive, pronouns, coordinators, prepositions, adjectives, adverbs)", "p": 5, "methods": "Description: Guide the students through describing objects, events, and places using appropriate grammar and vocabulary. Pair work: Guide the students in pairs through writing sentences in different tenses and discussing why the sentences are written in those tenses. Group work: Guide the students in groups through constructing sentences orally and in writing which describe qualities using pronouns, coordinators, prepositions, adjectives and adverbs", "assess": "Sentences are constructed correctly using appropriate grammar and vocabulary relating to a specific context", "res": "Audio and audio-visual materials (audio clips, recorded stories), texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 15; TIE Student's Book Form One"}, {"term": "I", "month": "MAY", "wk": "21", "dates": "24/05 - 28/05/2027", "mc": "2.0 Demonstrate mastery of English language skills", "sc": "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks", "la": "(c) Debate on topics using proper grammar and vocabulary", "p": 5, "methods": "Debates: Guide the students through conducting debates on cross-cutting topics using proper grammar and vocabulary", "assess": "Topics are debated appropriately using proper grammar and vocabulary", "res": "Audio and audio-visual materials, texts of different types, dictionaries", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 15; TIE Student's Book Form One"}, {"term": "II", "month": "JULY", "wk": "28", "dates": "12/07 - 16/07/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.1 Read texts for comprehension", "la": "(a) Sequence the order of events in stories", "p": 6, "methods": "Reading stories: Guide the students through reading stories with sequence words (e.g., next, then, after, earlier, first, second, and later) Then, ask them to identify the words and use them to write a paragraph. Filling the missing parts: Give the students stories with skipped parts and ask them to fill in the missing parts using sequence words. Strip story: Guide the students through sequencing the order of events in stories using strip story. Then, let them read their stories aloud in the classroom. Story completion: Provide the students with a beginning part of a story and guide them through completing it using sequence words. Jumbled texts: Use jumbled texts to guide the students through ordering the sequence of events in the stories", "assess": "The order of events in a story is sequenced logically", "res": "A variety of texts, selected class readers, newspaper articles, journals, encyclopaedia", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 16; TIE Student's Book Form One"}, {"term": "II", "month": "JULY", "wk": "29", "dates": "19/07 - 23/07/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.1 Read texts for comprehension", "la": "(b) Make a summary of stories", "p": 6, "methods": "Discussion: Guide the students through discussing the main issues in a story. 5Ws and 1H, First Then Finally, SWBST, and SAAC Method: Guide the students through summarising various stories using the aforementioned methods", "assess": "Stories are summarised correctly", "res": "A variety of texts, selected class readers, newspaper articles, journals, encyclopaedia", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 17; TIE Student's Book Form One"}, {"term": "II", "month": "JULY", "wk": "30", "dates": "26/07 - 30/07/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.1 Read texts for comprehension", "la": "(c) Retell stories", "p": 6, "methods": "Retelling stories: Guide the students in pairs through retelling stories by taking turns. Narration: Guide the students through narrating to others about story books and appropriate movies they have watched", "assess": "Stories are retold accordingly", "res": "A variety of texts, selected class readers, newspaper articles, journals, encyclopaedia", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 17; TIE Student's Book Form One"}, {"term": "II", "month": "AUGUST", "wk": "31", "dates": "02/08 - 06/08/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.2 Comprehend oral messages with increasing difficulty", "la": "(a) Paraphrase various oral messages from different contexts", "p": 6, "methods": "Paraphrasing: Read passages orally, play recorded texts and guide the students through paraphrasing the messages. Project: Ask the students to listen to various oral messages (presentations, on radio, TV) and paraphrase the messages for presentation in the classroom", "assess": "Various oral messages are paraphrased appropriately from different contexts", "res": "Oral and written texts, audio and audio-visual materials (audio clips, recorded stories)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 17; TIE Student's Book Form One"}, {"term": "II", "month": "AUGUST", "wk": "32", "dates": "09/08 - 13/08/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.2 Comprehend oral messages with increasing difficulty", "la": "(b) Respond to oral messages from different contexts", "p": 5, "methods": "Roleplay: Guide the students through roleplay to respond to oral instructions, information and orders. Telephone conversation: Guide the students through responding to interrogations via telephone conversations", "assess": "Oral messages from different contexts are responded to correctly", "res": "Oral and written texts, audio and audio-visual materials (audio clips, recorded stories)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 18; TIE Student's Book Form One"}, {"term": "II", "month": "AUGUST", "wk": "33", "dates": "16/08 - 20/08/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.2 Comprehend oral messages with increasing difficulty", "la": "(c) Respond to questions about oral messages", "p": 5, "methods": "Panel interviews: Guide the students through responding to questions in panel interviews", "assess": "Questions about oral messages are responded to correctly", "res": "Oral and written texts, audio and audio-visual materials (audio clips, recorded stories)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 18; TIE Student's Book Form One"}, {"term": "II", "month": "AUG / SEP", "wk": "34", "dates": "23/08 - 03/09/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.3 Respond appropriately in a variety of oral and written communication contexts", "la": "(a) Express ideas and opinions in different interpersonal communication settings (e.g., I think..., I guess..., In my opinion..., I would say ...)", "p": 5, "methods": "Information search: Guide the students through seeking information on expressing ideas and opinions in interpersonal communication. Scenario: Use a controversial scenario to guide the students through expressing their opinions orally and in writing", "assess": "Ideas and opinions are expressed correctly in different interpersonal communication settings", "res": "Dictionaries, a variety of texts", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 18; TIE Student's Book Form One"}, {"term": "II", "month": "SEPTEMBER", "wk": "37", "dates": "13/09 - 17/09/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.3 Respond appropriately in a variety of oral and written communication contexts", "la": "(b) Use appropriate non-verbal cues in interpersonal communication", "p": 5, "methods": "Discussion: Guide the students through discussing the meaning of different non-verbal cues and presenting the work to the class. Act it out: Guide the students in groups through acting and interpreting non-verbal cues", "assess": "Appropriate non-verbal cues are used correctly in interpersonal communication", "res": "Dictionaries, a variety of texts", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 19; TIE Student's Book Form One"}, {"term": "II", "month": "SEPTEMBER", "wk": "38", "dates": "20/09 - 24/09/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.3 Respond appropriately in a variety of oral and written communication contexts", "la": "(c) Use proper grammar and vocabulary in different interpersonal communication contexts (e.g., greetings, biding farewell, apologising)", "p": 5, "methods": "Roleplay: Guide the students through roleplaying greeting guests, bidding farewell and apologising using proper grammar and vocabulary", "assess": "Grammar and vocabulary are used correctly in different interpersonal communication contexts", "res": "Dictionaries, a variety of texts", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 19; TIE Student's Book Form One"}, {"term": "II", "month": "SEP / OCT", "wk": "39", "dates": "27/09 - 01/10/2027", "mc": "3.0 Comprehend oral and written information", "sc": "3.3 Respond appropriately in a variety of oral and written communication contexts", "la": "(d) Use appropriate language and expressions in communicating with people of different age groups and statuses (e.g., peers, elders, family members, leaders)", "p": 4, "methods": "Brainstorming: Guide the students in groups through brainstorming ideas on the differences in conversations between different groups of people. Dialogue: Guide the students through participating in dialogue among different age groups and statuses", "assess": "Appropriate language and expressions are used with different age groups and statuses", "res": "Dictionaries, a variety of texts", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 19; TIE Student's Book Form One"}, {"term": "II", "month": "OCTOBER", "wk": "40", "dates": "04/10 - 08/10/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "la": "(a) Express daily routines (structure: present simple)", "p": 4, "methods": "Real-life expression: Guide the students through expressing orally what they do usually. Inquiry: Guide the students through inquiring what famous people in their community do usually and presenting their work before the class. Interview: Guide the students in pairs through interviewing each other about their fact routines", "assess": "Daily routines are expressed correctly", "res": "Dictionaries, relevant texts, pictures, maps of various places (e.g., school, village)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 20; TIE Student's Book Form One"}, {"term": "II", "month": "OCTOBER", "wk": "41", "dates": "11/10 - 15/10/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "la": "(b) Express ongoing activities (structure: present progressive)", "p": 4, "methods": "Description: Guide the students through describing events as they occur (e.g., wedding ceremonies, birthday parties, burial ceremonies, processes, and public events) using the present progressive tense", "assess": "Ongoing activities are expressed correctly", "res": "Dictionaries, relevant texts, pictures, maps of various places (e.g., school, village)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 20; TIE Student's Book Form One"}, {"term": "II", "month": "OCTOBER", "wk": "42", "dates": "18/10 - 22/10/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "la": "(c) Express family relationship and occupations (structure: present simple+progressive)", "p": 4, "methods": "Brainstorming: Guide the students in pairs through brainstorming ideas about family relationship and different kinds of occupations. Songs and games: Guide the students through singing songs and playing games about family relationships and occupations. Matching: Guide the students through matching pictures with occupations and occupations with their descriptions. The use of pictures: Display pictures of people with different occupations and ask the students to express their occupations using the present simple+progressive tenses. Real-life expression: Ask the students to express the occupations of their parents/guardians and other relatives using the present simple+progressive tenses", "assess": "Family relationship and occupations are expressed correctly", "res": "Dictionaries, relevant texts, pictures, maps of various places (e.g., school, village)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 21; TIE Student's Book Form One"}, {"term": "II", "month": "OCTOBER", "wk": "43", "dates": "25/10 - 29/10/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "la": "(d) Express ownership/possession (structure: have/has in present simple and had in past simple, apostrophe, possessive pronouns)", "p": 3, "methods": "Information search: Guide the students through reading texts on expressing possession using have, has, had, apostrophe, and possessive pronouns. Real-life expression: Guide the students through expressing possessions using the real objects they posses. Conversation: Guide the students in groups through engaging in conversations about what their relatives and neighbours posses", "assess": "Ownership/possession is expressed correctly", "res": "Dictionaries, relevant texts, pictures, maps of various places (e.g., school, village)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 22; TIE Student's Book Form One"}, {"term": "II", "month": "NOVEMBER", "wk": "44", "dates": "01/11 - 05/11/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "la": "(e) Give directions", "p": 3, "methods": "Information search: Guide the students through searching for information on how to ask for and give directions and present the work to the class. Map reading: Guide the students in pairs through directing each other how to reach various stations/points (from one point to another) as indicated in the map. Group work: Guide the students in groups through asking and giving directions on how to reach various places (e.g., offices, classrooms, and toilets) within the school compound", "assess": "Directions are given appropriately", "res": "Dictionaries, relevant texts, pictures, maps of various places (e.g., school, village)", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 22; TIE Student's Book Form One"}, {"term": "II", "month": "NOVEMBER", "wk": "45", "dates": "08/11 - 12/11/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", "la": "(a) Recognise the main stages of writing texts (e.g., pre-writing, drafting, revising, editing)", "p": 4, "methods": "Discussion: Guide the students through discussing stages of writing texts and presenting their work to the class. Demonstration: Demonstrate how to begin writing by asking the students to give ideas and help you plan the text", "assess": "The stages of writing texts are recognised appropriately", "res": "Relevant texts, dictionaries, samples of friendly letters and invitations", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 23; TIE Student's Book Form One"}, {"term": "II", "month": "NOVEMBER", "wk": "46", "dates": "15/11 - 19/11/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", "la": "(b) Write a variety of friendly letters and invitations (vocabulary: Dear Father/Uncle, Dear Mother/Aunt, Mr/Mrs..., Dr./Prof./Madam/Ms ...)", "p": 5, "methods": "Observation: Display/distribute samples of friendly letters and invitations for the students to study and discover their parts. Collaboration: Guide the students through collaborating in writing friendly letters and invitations", "assess": "A variety of friendly letters and invitations are written correctly with appropriate vocabulary", "res": "Relevant texts, dictionaries, samples of friendly letters and invitations", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 23; TIE Student's Book Form One"}, {"term": "II", "month": "NOVEMBER", "wk": "47", "dates": "22/11 - 26/11/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", "la": "(c) Create dialogues on various topics (e.g., the value of education, environment, culture, gender equality)", "p": 5, "methods": "Brainstorming: Guide the students in groups through brainstorming ideas on the meaning and structure of dialogues. Observation: Guide the students through studying a prepared dialogue and writing down the key features they observe. Pair work: Guide the students in pairs through creating dialogues on various topics. Act it out: Guide the students in pairs through acting out the dialogues they have prepared", "assess": "Dialogues on various topics are created appropriately", "res": "Relevant texts, dictionaries, samples of friendly letters and invitations", "ref": "TIE (2023) English Language Syllabus Form I-IV, pp. 23-24; TIE Student's Book Form One"}, {"term": "II", "month": "NOV / DEC", "wk": "47", "dates": "22/11 - 26/11/2027", "mc": "4.0 Communicate effectively in different contexts", "sc": "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", "la": "(d) Create and express orally daily and weekly timetables for routines", "p": 4, "methods": "Real-life expression: Guide the students through expressing orally and in writing what they do weekly. Inquiry: Guide the students through inquiring what famous people do weekly and reporting to the classroom. Interview: Guide the students in pairs through interviewing each other in pairs about their fact routines and timetables. Planning and preparing: Guide the students individually through planning and preparing their weekly timetables and presenting them to the class", "assess": "Daily and weekly timetables for routines are created and expressed correctly", "res": "Relevant texts, dictionaries, samples of friendly letters and invitations", "ref": "TIE (2023) English Language Syllabus Form I-IV, p. 24; TIE Student's Book Form One"}];
+
+function init() {
+  document.getElementById("inSchool").value = localStorage.getItem("tie_school") || "St. Caroli Secondary School";
+  document.getElementById("inTeacher").value = localStorage.getItem("tie_teacher") || "Wapalila Alex";
+  document.getElementById("inSubject").value = localStorage.getItem("tie_subject") || "English Language";
+  document.getElementById("rg").value = localStorage.getItem("tie_f1_rg") || "";
+  document.getElementById("rb").value = localStorage.getItem("tie_f1_rb") || "";
+
+  const sel = document.getElementById("inLesson");
+  ROWS.forEach((r, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = `T${r.term} | Wk ${r.wk} | ${r.la.substring(0, 62)}${r.la.length > 62 ? '...' : ''}`;
+    sel.appendChild(opt);
+  });
+
+  const tbody = document.getElementById("schemeBody");
+  ROWS.forEach((r, idx) => {
+    if (idx === 9) {
+      tbody.innerHTML += `<tr class="break-row"><td colspan="12">TERM I MID-TERM BREAK (22/03/2027 – 02/04/2027)</td></tr>`;
+    }
+    if (idx === 17) {
+      tbody.innerHTML += `<tr class="break-row"><td colspan="12">TERM I TERMINAL EXAMINATIONS (31/05 – 04/06/2027) &amp; LONG HOLIDAY (09/06 – 11/07/2027)</td></tr>`;
+    }
+    if (idx === 24) {
+      tbody.innerHTML += `<tr class="break-row"><td colspan="12">TERM II MID-TERM BREAK (30/08/2027 – 10/09/2027)</td></tr>`;
+    }
+    tbody.innerHTML += `<tr>
+      <td class="center">${r.term}</td><td>${r.month}</td><td class="center">${r.wk}</td><td>${r.dates}</td>
+      <td>${r.mc}</td><td>${r.sc}</td><td>${r.la}</td><td class="center">${r.p}</td>
+      <td>${r.methods}</td><td>${r.assess}</td><td>${r.res}</td><td>${r.ref}</td>
+    </tr>`;
+  });
+  tbody.innerHTML += `<tr class="break-row"><td colspan="12">FORM ONE ANNUAL EXAMINATIONS &amp; END OF YEAR CLOSING (29/11/2027 – 03/12/2027)</td></tr>`;
+
+  render();
+}
+
+function saveAndRender() {
+  localStorage.setItem("tie_school", document.getElementById("inSchool").value);
+  localStorage.setItem("tie_teacher", document.getElementById("inTeacher").value);
+  localStorage.setItem("tie_subject", document.getElementById("inSubject").value);
+  localStorage.setItem("tie_f1_rg", document.getElementById("rg").value);
+  localStorage.setItem("tie_f1_rb", document.getElementById("rb").value);
+  render();
+}
+
+function clearSaved() {
+  ["tie_school","tie_teacher","tie_subject","tie_f1_rg","tie_f1_rb"].forEach(k => localStorage.removeItem(k));
+  document.getElementById("inSchool").value = "";
+  document.getElementById("inTeacher").value = "";
+  document.getElementById("inSubject").value = "English Language";
+  document.getElementById("rg").value = "";
+  document.getElementById("rb").value = "";
+  render();
+}
+
+function switchTab(tab) {
+  document.getElementById("tabLP").classList.toggle("active", tab === "lp");
+  document.getElementById("tabScheme").classList.toggle("active", tab === "scheme");
+  document.getElementById("lpView").classList.toggle("hidden", tab !== "lp");
+  document.getElementById("schemeView").classList.toggle("hidden", tab !== "scheme");
+}
+
+function render() {
+  const r = ROWS[document.getElementById("inLesson").value || 0];
+  const school = document.getElementById("inSchool").value || "__________________________";
+  const teacher = document.getElementById("inTeacher").value || "__________________________";
+  const subject = document.getElementById("inSubject").value || "English Language";
+  const dur = document.getElementById("inDuration").value;
+  const makeup = document.getElementById("inMakeup").value.trim();
+  const startDate = r.dates.split("-")[0].trim() + "/2027";
+
+  document.getElementById("outSchool").textContent = "Name of School: " + school;
+  document.getElementById("outTeacher").textContent = "Teacher's Name: " + teacher;
+  document.getElementById("schSchool").textContent = "Name of School: " + school;
+  document.getElementById("schTeacher").textContent = "Teacher's Name: " + teacher;
+  document.getElementById("outFormSub").innerHTML = `Form: Form One &nbsp;&nbsp;&nbsp;&nbsp; Subject: ${subject}`;
+  document.getElementById("outTimeDate").innerHTML = `Time: ${dur} Minutes (${dur==="80"?"Double":"Single"} Period) &nbsp;&nbsp;&nbsp;&nbsp; Date: ${makeup || startDate}`;
+
+  const rg = document.getElementById("rg").value, rb = document.getElementById("rb").value;
+  const pg = document.getElementById("pg").value, pb = document.getElementById("pb").value;
+  document.getElementById("oRG").textContent = rg; document.getElementById("oRB").textContent = rb;
+  document.getElementById("oRT").textContent = (rg!==""||rb!=="") ? (Number(rg)+Number(rb)) : "";
+  document.getElementById("oPG").textContent = pg; document.getElementById("oPB").textContent = pb;
+  document.getElementById("oPT").textContent = (pg!==""||pb!=="") ? (Number(pg)+Number(pb)) : "";
+
+  const cleanLA = r.la.replace(/^\([a-z]\)\s*/i, "");
+  document.getElementById("oMC").textContent = r.mc;
+  document.getElementById("oSC").textContent = r.sc;
+  document.getElementById("oMA").textContent = r.la;
+  document.getElementById("oSA").textContent = `Within ${dur} minutes, students should be able to ${cleanLA.charAt(0).toLowerCase() + cleanLA.slice(1)}.`;
+  document.getElementById("oRes").textContent = r.res;
+  document.getElementById("oRef").textContent = r.ref;
+  document.getElementById("oAss").textContent = r.assess;
+
+  document.getElementById("tIntro").textContent = dur==="80" ? 10 : 5;
+  document.getElementById("tDev").textContent = dur==="80" ? 30 : 15;
+  document.getElementById("tDes").textContent = dur==="80" ? 20 : 10;
+  document.getElementById("tReal").textContent = dur==="80" ? 20 : 10;
+
+  document.getElementById("it").textContent = `Introduce the lesson on "${cleanLA}" through guiding questions and examples.`;
+  document.getElementById("il").textContent = "Respond to guiding questions and note key concepts.";
+  document.getElementById("dt").textContent = r.methods;
+  document.getElementById("dl").textContent = `Participate actively in guided activities to ${cleanLA.charAt(0).toLowerCase() + cleanLA.slice(1)}.`;
+  document.getElementById("rt").textContent = "Facilitate presentations/feedback and verify mastery against assessment criteria.";
+  document.getElementById("rl").textContent = "Present group/pair outputs and complete individual reflection tasks.";
+  document.getElementById("oRem").textContent = document.getElementById("inRemarks").value;
+}
+
+function doPrint() {
+  if (window.AndroidPrint && typeof window.AndroidPrint.printPage === "function") {
+    window.AndroidPrint.printPage();
+  } else {
+    window.print();
+  }
+}
+
+function exportWord() {
+  const activeId = document.getElementById("lpView").classList.contains("hidden") ? "schemeView" : "lpView";
+  const content = document.getElementById(activeId).innerHTML;
+  const wordHTML = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+  <head><meta charset='utf-8'><style>
+    @page { size: ${activeId==='schemeView'?'A3 landscape':'A4 portrait'}; margin: 1.2cm 1.2cm 1.2cm 2.5cm; }
+    body { font-family: "Times New Roman", serif; font-size: 11pt; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 8pt; }
+    th, td { border: 1px solid #000; padding: 4pt 6pt; vertical-align: top; }
+    th { background: #D9E1F2; font-weight: bold; }
+  </style></head><body>${content}</body></html>`;
+  const blob = new Blob(['﻿', wordHTML], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = activeId === "schemeView" ? "Form_One_English_Scheme_2027.doc" : "Form_One_English_Lesson_Plan.doc";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+init();
+</script>
+</body>
+</html>

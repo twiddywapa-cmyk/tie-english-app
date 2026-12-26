@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIE English Form Four (2027) - Lesson Plan & Scheme App</title>
+<style>
+  :root { --primary: #1F4E78; --accent: #D9E1F2; --bg: #F4F6F9; --border: #222; }
+  body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: var(--bg); color: #111; }
+  .nav-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .nav-btn { flex: 1; min-width: 160px; padding: 11px; border: none; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; background: #DCE3EC; color: #1F4E78; }
+  .nav-btn.active { background: var(--primary); color: #fff; }
+  .controls { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .controls h2 { margin: 0 0 10px; font-size: 17px; color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #333; }
+  input, select, textarea { width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 6px; font-size: 13.5px; box-sizing: border-box; }
+  .att-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { flex: 1; min-width: 150px; border: none; padding: 11px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+  .btn-print { background: var(--primary); color: #fff; }
+  .btn-word { background: #217346; color: #fff; }
+  .btn-reset { background: #6c757d; color: #fff; }
+  .sheet { background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 900px; margin: auto; }
+  .scheme-sheet { max-width: 1200px; overflow-x: auto; }
+  .sheet h1 { text-align: center; font-size: 18px; margin: 0 0 10px; text-transform: uppercase; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 6px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--accent); text-align: center; font-weight: bold; }
+  .lbl-col { width: 27%; background: #F2F4F8; font-weight: bold; }
+  .center { text-align: center; }
+  .break-row td { background: #FFF2CC; font-weight: bold; text-align: center; }
+  .sig-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; font-size: 12.5px; }
+  .hidden { display: none; }
+  @page { size: A4 portrait; margin: 12mm 12mm 12mm 24mm; }
+  @media print {
+    body { background: #fff; padding: 0; margin: 0; }
+    .nav-tabs, .controls { display: none !important; }
+    .sheet { box-shadow: none; padding: 0; max-width: 100%; width: 100%; }
+    #lpView .sheet { display: flex; flex-direction: column; min-height: 270mm; justify-content: space-between; }
+    #lpView .proc-table { flex-grow: 1; }
+    #lpView .proc-table td { height: 36mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-tabs">
+  <button class="nav-btn active" id="tabLP" onclick="switchTab('lp')">1. Auto Lesson Plan (Form IV)</button>
+  <button class="nav-btn" id="tabSC" onclick="switchTab('sc')">2. Scheme of Work 2027 (All 25 Units)</button>
+</div>
+
+<div class="controls">
+  <h2>TIE English Form Four (2027) — Teacher & School Customizer</h2>
+  <div class="grid">
+    <div><label>Name of School</label><input type="text" id="inSchool" placeholder="Enter School Name" oninput="saveAndRender()"></div>
+    <div><label>Teacher's Name</label><input type="text" id="inTeacher" placeholder="Enter Teacher's Name" oninput="saveAndRender()"></div>
+    <div><label>Subject</label><input type="text" id="inSubject" value="English Language" oninput="saveAndRender()"></div>
+    <div id="lpOnly1"><label>Select Form IV Syllabus Unit</label><select id="inLesson" onchange="selectLesson()"></select></div>
+    <div id="lpOnly2">
+      <label>Period Duration</label>
+      <select id="inDuration" onchange="render()">
+        <option value="40">40 Minutes (Single Period)</option>
+        <option value="80">80 Minutes (Double Period)</option>
+      </select>
+    </div>
+    <div id="lpOnly3"><label>Make-Up / Override Date (Optional)</label><input type="text" id="inMakeup" placeholder="e.g. 15/01/2027" oninput="render()"></div>
+    <div id="lpOnly4"><label>Main Competence (Editable Dropdown)</label><select id="inMC" onchange="render()"></select></div>
+    <div id="lpOnly5"><label>Specific Competence (Editable Dropdown)</label><select id="inSC" onchange="render()"></select></div>
+    <div id="lpOnly6">
+      <label>Remarks (Percentage Mastery)</label>
+      <select id="inRemarks" onchange="render()">
+        <option value="80% of the students understood the lesson well, and next period I will continue with the next Main/Specific Competence; for the 20% who did not grasp the lesson well, I will attach them with students who understood well for peer support.">80% Understood / 20% Peer Pairing</option>
+        <option value="90% of the students understood the lesson well, so in the next period I will continue with the next Specific Competence/Activity, while pairing the remaining 10% with peers who mastered the lesson.">90% Understood / 10% Peer Pairing</option>
+        <option value="70% of the students understood the lesson well, so I will proceed to the next activity in the next period and provide targeted remedial exercises to the remaining 30%.">70% Understood / 30% Remedial</option>
+        <option value="60% of the students did not understand the lesson well, so I will repeat and reteach the lesson in the next period using simplified examples and group practice.">60% Did Not Understand (Repeat Lesson)</option>
+        <option value="50% of the students did not grasp the lesson well due to time constraints, so I will repeat the lesson in the next period before moving to a new competence.">50% Did Not Grasp (Repeat Lesson)</option>
+        <option value="The lesson was not taught due to a school/public emergency; it has been rescheduled for a compensatory session on the make-up date.">Emergency Reschedule</option>
+      </select>
+    </div>
+  </div>
+  <div class="att-grid" id="lpOnlyAtt">
+    <div><label>Registered Girls</label><input type="number" id="rg" oninput="saveAndRender()"></div>
+    <div><label>Registered Boys</label><input type="number" id="rb" oninput="saveAndRender()"></div>
+    <div><label>Present Girls</label><input type="number" id="pg" oninput="render()"></div>
+    <div><label>Present Boys</label><input type="number" id="pb" oninput="render()"></div>
+  </div>
+  <div class="action-row">
+    <button class="btn btn-print" onclick="doPrint()">Print / Save as PDF</button>
+    <button class="btn btn-word" onclick="exportWord()">Download as MS Word (.doc)</button>
+    <button class="btn btn-reset" onclick="resetInfo()">Clear School / Teacher Info</button>
+  </div>
+</div>
+
+<div id="lpView">
+  <div class="sheet" id="lpContent">
+    <h1>LESSON PLAN</h1>
+    <div class="meta-row">
+      <span id="outSchool">Name of School: </span>
+      <span id="outTeacher">Teacher's Name: </span>
+    </div>
+    <div class="meta-row">
+      <span id="outFormSub">Form: Form Four &nbsp;&nbsp;&nbsp; Subject: English Language</span>
+      <span id="outTimeDate">Time: 40 Minutes &nbsp;&nbsp;&nbsp; Date: 11/01/2027</span>
+    </div>
+
+    <table>
+      <tr><th colspan="6">Number of students</th></tr>
+      <tr><th colspan="3">Registered</th><th colspan="3">Present</th></tr>
+      <tr><th>Girls</th><th>Boys</th><th>Total</th><th>Girls</th><th>Boys</th><th>Total</th></tr>
+      <tr>
+        <td class="center" id="oRG"></td><td class="center" id="oRB"></td><td class="center" id="oRT"></td>
+        <td class="center" id="oPG"></td><td class="center" id="oPB"></td><td class="center" id="oPT"></td>
+      </tr>
+    </table>
+
+    <table>
+      <tr><td class="lbl-col">Main Competence:</td><td id="oMC"></td></tr>
+      <tr><td class="lbl-col">Specific Competence:</td><td id="oSC"></td></tr>
+      <tr><td class="lbl-col">Main Activity:</td><td id="oMA"></td></tr>
+      <tr><td class="lbl-col">Specific Activity:</td><td id="oSA"></td></tr>
+      <tr><td class="lbl-col">Teaching and Learning Resources:</td><td id="oRes"></td></tr>
+      <tr><td class="lbl-col">References:</td><td id="oRef"></td></tr>
+    </table>
+
+    <table class="proc-table">
+      <tr><th colspan="5">Teaching and Learning Process</th></tr>
+      <tr><th>Stages</th><th>Time (Minutes)</th><th>Teaching Activities</th><th>Learning Activities</th><th>Assessment Criteria</th></tr>
+      <tr><td><b>Introduction</b></td><td class="center" id="tIntro">5</td><td id="it"></td><td id="il"></td><td rowspan="4" id="oAss"></td></tr>
+      <tr><td><b>Competence Developement</b></td><td class="center" id="tDev">15</td><td id="dt"></td><td id="dl"></td></tr>
+      <tr><td><b>Design</b></td><td class="center" id="tDes">10</td><td>Assign pairs/groups a practical task to apply the learned competence.</td><td>Collaborate in pairs/groups to complete the assigned task.</td></tr>
+      <tr><td><b>Realisation</b></td><td class="center" id="tReal">10</td><td id="rt"></td><td id="rl"></td></tr>
+    </table>
+
+    <table>
+      <tr><td class="lbl-col">Remarks:</td><td id="oRem"></td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="scView" class="hidden">
+  <div class="sheet scheme-sheet" id="scContent">
+    <h1>SCHEME OF WORK — 2027 (FORM FOUR)</h1>
+    <div class="meta-row">
+      <span id="scSchool">Name of School: </span>
+      <span id="scTeacher">Teacher's Name: </span>
+    </div>
+    <div class="meta-row">
+      <span id="scSubject">Subject: English Language &nbsp;&nbsp;&nbsp; Class: Form Four</span>
+      <span>Terms: Term I &amp; Term II (2027) &nbsp;&nbsp;&nbsp; Periods/Week: 5</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Main Competence</th><th>Specific Competences</th><th>Learning Activities</th>
+          <th>Month</th><th>Week</th><th>Periods</th>
+          <th>Suggested Teaching &amp; Learning Methods</th><th>Suggested T/L Resources</th>
+          <th>Assessment Criteria</th><th>References</th><th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="scBody"></tbody>
+    </table>
+    <div class="sig-grid">
+      <div><b>Subject Teacher's Signature:</b> ______________________<br><br><b>Date:</b> ______________________</div>
+      <div><b>Head of Department's Signature:</b> ___________________<br><br><b>Date:</b> ______________________</div>
+      <div><b>Head of School's Signature:</b> _______________________<br><br><b>Date:</b> ______________________</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MC_LIST = ["1.0 Demonstrate mastery of English language skills", "2.0 Comprehend oral and written information", "3.0 Communicate effectively in different contexts", "4.0 Provide basic English language services to the community", "5.0 Appreciate and create literary works"];
+const SC_LIST = ["1.1 Use appropriate grammar and vocabulary in oral and in written language tasks", "2.1 Read texts for comprehension", "2.2 Comprehend oral messages with increasing difficulty", "2.3 Construct meaning from a variety of texts", "3.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts", "3.2 Create a variety of texts for different communicative purposes using the appropriate tone and register", "3.3 Conduct a socio-cultural analysis of functional texts", "4.1 Apply principles of editing and proofreading in a variety of texts", "4.2 Apply principles of interpretation to provide simple authentic interpretations", "4.3 Apply principles of translation to provide simple authentic translation", "4.4 Manage short translation and editing projects using Computer-Assisted Tools", "5.1 Appreciate the aesthetics and value of literature", "5.2 Evaluate the context in which literary texts are written, read and understood", "5.3 Analyse genres of literature and appreciate their conventions", "5.4 Create simple literary works"];
+const LESSONS = [["T1", "January", "Wk 2", "11/01/2027", "1.1(a) Deliver short speeches", 0, 0, "(a) Prepare and deliver short speeches about common topics (e.g., entrepreneurship, corruption, child rights and security, gender education, cyber security education, disaster management, health and reproductive education, drug abuse, life skills, financial management education, taxation)", "prepare and deliver short speeches on common and cross-cutting topics using appropriate techniques.", "Project work: Listen to short speeches and analyse characteristics, parts, language and delivery techniques. Presentation: Present work to class. Observation: Observe and discuss speech language. Speech delivery: Prepare and deliver short speeches.", "Short speeches about common topics are prepared and delivered appropriately", "Written texts of different types, dictionaries, encyclopaedia, oral texts, audio and audio-visual materials", "TIE (2023) English Syllabus Form I-IV, p. 64; Student's Book Form Four, Ch. 14 (p. 172)", 7, "Play a sample speech and guide students to identify its parts and delivery techniques.", "Listen to the sample speech and note its introduction, body, conclusion, and tone.", "Guide students to prepare and deliver short speeches on cross-cutting topics.", "Prepare short speeches on assigned topics and deliver them before the class.", "Assess speech structure, grammar, vocabulary, and delivery techniques.", "Deliver speeches and respond to peer feedback."], ["T1", "January", "Wk 3-4", "18/01/2027", "1.1(b) Compose essays", 0, 0, "(b) Compose different types of essays (narrative, descriptive, argumentative and expository) using correct grammar and vocabulary", "compose narrative, descriptive, argumentative, and expository essays using correct grammar and vocabulary.", "Observation: Observe and discuss characteristics and language used in different types of essays; present group work. Composing/essay writing: Compose different types of essays based on their characteristics.", "Different types of essays are composed using correct grammar and vocabulary", "Written texts of different types, dictionaries, encyclopaedia, sample essays", "TIE (2023) English Syllabus Form I-IV, p. 65; Student's Book Form Four, Ch. 9-12 (pp. 115-157)", 7, "Display sample narrative, descriptive, argumentative, and expository essays for comparison.", "Observe sample essays and list key features of each essay type.", "Guide students to plan and compose essays using accurate grammar and vocabulary.", "Draft and compose essays on given prompts following essay structure.", "Review written essays for coherence, organization, grammar, and vocabulary.", "Submit completed essays and read selected paragraphs aloud."], ["T1", "February", "Wk 5", "01/02/2027", "2.1(a) Author's motives", 1, 1, "(a) Discuss the author's motives in a given text", "identify key ideas and discuss the author's motives in a given text orally and in writing.", "Close reading: Identify key ideas from a given text and present work to class. Description: Describe the author's motives orally and in writing using identified key ideas.", "The author's motives in the given text are discussed correctly", "Dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 65", 3, "Introduce a passage and ask guiding questions on why the author wrote it.", "Read the passage silently and highlight recurring ideas and tone.", "Guide pairs/groups to extract key ideas and infer the author's motives.", "Discuss key ideas in groups and write a short description of the author's motives.", "Assess oral presentations and written descriptions of the author's motives.", "Present group findings to the class."], ["T1", "February", "Wk 5-6", "04/02/2027", "2.1(b) Oral presentation on text", 1, 1, "(b) Deliver an oral presentation about the content of a text", "organise key details from a text and deliver a clear oral presentation on its content.", "Discussion: Guide students through identifying and discussing the details of a given text and presenting their work to the class.", "An oral presentation about the content of the text is made appropriately", "Dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 66", 3, "Distribute informational texts and review effective oral presentation skills.", "Read assigned text and outline main points and supporting details.", "Guide groups to discuss text content and prepare brief oral presentations.", "Rehearse and deliver oral presentations summarizing the text's content.", "Evaluate clarity, accuracy of content, and speaking confidence.", "Deliver oral presentations and answer classmates' questions."], ["T1", "February", "Wk 6", "10/02/2027", "2.1(c) Draw inferences", 1, 1, "(c) Draw inferences (conclusions) from a text", "combine textual details with prior experience to draw logical inferences from a text.", "Modelling: Show how to draw inferences (conclusions) from a text. Close reading: Identify main details and facts, relate them with experiences, draw inferences, and present to class.", "Inferences (conclusions) are drawn correctly from the text", "Dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 66", 2, "Model how to read between the lines using a short paragraph.", "Observe how explicit facts combine with background knowledge to form conclusions.", "Guide close reading of a text to identify facts and draw logical inferences.", "Identify main facts in pairs, relate them to real life, and write conclusions.", "Check whether inferences are logically supported by textual evidence.", "Present drawn conclusions and justify them with text clues."], ["T1", "February", "Wk 7", "15/02/2027", "2.2(a) Deduce main ideas (oral)", 1, 2, "(a) Deduce the main ideas from an oral presentation or language task", "listen attentively to an oral presentation or speech and deduce its main ideas.", "Modelling: Play a recorded text/speech and show how to deduce main ideas. Reading aloud: Listen to a teacher read aloud/deliver a speech and deduce main ideas. Speech delivery/Presentation: Deliver a speech on cross-cutting topics and guide deducing main ideas.", "The main ideas from oral presentations and language tasks are deduced appropriately", "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", "TIE (2023) English Syllabus Form I-IV, p. 67; Student's Book Form Four, Ch. 4 (p. 33)", 3, "Play a short recorded speech and model note-taking for main ideas.", "Listen to the recording and identify the central message.", "Deliver a speech on a cross-cutting topic and guide students to deduce main ideas.", "Take notes during the speech and summarize the main ideas in groups.", "Assess accuracy and conciseness of deduced main ideas.", "Present deduced main ideas to the class."], ["T1", "February", "Wk 7-8", "18/02/2027", "2.2(b) Examine oral information", 1, 2, "(b) Examine information from oral sources", "examine and evaluate key information obtained from stories, speeches, and broadcasts.", "Pair work: Read aloud a story/passage and examine information in pairs. Group work: Play a recorded text/speech and examine information in groups. Project activity: Listen/watch radio and TV news, examine information, and present to class.", "Information from oral sources is examined appropriately", "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", "TIE (2023) English Syllabus Form I-IV, p. 68", 3, "Read a passage aloud and introduce criteria for examining oral information.", "Listen carefully and note key facts, claims, and viewpoints.", "Play a recorded speech/news clip and guide groups to examine the information.", "Examine the oral report in groups and prepare a brief critique.", "Evaluate group analyses of the oral sources.", "Present findings from radio/TV broadcasts and recorded speeches."], ["T1", "February", "Wk 8", "24/02/2027", "2.2(c) Relate oral messages to life", 1, 2, "(c) Relate the core messages of an oral presentation to real life experiences", "identify core messages from oral presentations and relate them to real-life experiences.", "Group work: Discuss content of a passage heard, identify core messages, and relate to real-life experiences. Pair work: Listen to recorded text/speech and relate core messages to life. Project activity: Examine radio/TV news and relate to real-life experiences.", "The core messages of the oral presentation are related correctly to real-life experiences", "Oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", "TIE (2023) English Syllabus Form I-IV, p. 69", 2, "Play an oral presentation and ask students to identify its core message.", "Listen to the presentation and state the central lesson.", "Guide pairs and groups to connect the core messages to community/personal experiences.", "Discuss real-life parallels in groups and prepare short examples.", "Assess relevance and clarity of real-life connections.", "Share real-life applications with the class."], ["T1", "March", "Wk 9", "01/03/2027", "2.3(a) Word meaning strategies", 1, 3, "(a) Explore strategies for deriving meanings of words from given texts (e.g., contextual guessing)", "apply contextual guessing and word-analysis strategies to derive meanings of unfamiliar words.", "Exploration: Guide the students through exploring strategies for deriving meanings of words from texts and presenting their work to the class.", "Strategies for deriving meanings of words from given texts are explored appropriately", "Books, dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 70", 2, "Write sentences with unfamiliar words on the board and ask students to guess meanings.", "Use surrounding context clues to infer word meanings.", "Guide groups to explore strategies (context clues, affixes, contrast) across sample texts.", "Identify unfamiliar words in passages and document strategies used to define them.", "Verify inferred definitions and strategies against dictionary meanings.", "Present explored vocabulary strategies to the class."], ["T1", "March", "Wk 9", "03/03/2027", "2.3(b) Synthesise multiple texts", 1, 3, "(b) Synthesise ideas and draw conclusions from multiple and diverse texts", "synthesise ideas across multiple texts and draw well-supported conclusions.", "Close reading: Guide the students through synthesising ideas and drawing conclusions from multiple and diverse texts, and presenting their work to the class.", "Ideas from multiple and diverse texts are synthesised correctly, and conclusions are drawn correctly", "Books, dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 70", 2, "Provide two short texts on the same theme and demonstrate how to compare ideas.", "Read both texts and note overlapping and contrasting points.", "Guide close reading across multiple texts to synthesise ideas and draw conclusions.", "Combine key ideas from diverse texts into a unified conclusion.", "Assess how accurately ideas from multiple sources are integrated.", "Present synthesised conclusions to the class."], ["T1", "March", "Wk 10", "08/03/2027", "2.3(c) Write single text from sources", 1, 3, "(c) Write a single text from information and opinions derived from a variety of texts", "combine main ideas and opinions from multiple texts into one coherent written text.", "Close reading: Guide the students through using the main ideas and key messages and summaries from the texts read to write one text.", "A single text from information and opinions derived from a variety of texts is written correctly", "Books, dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 70", 2, "Review summaries from previously read texts and show how to merge them smoothly.", "Identify main messages and opinions from each source text.", "Guide students to draft a single cohesive text integrating information from all sources.", "Write a unified passage combining facts and opinions from multiple texts.", "Evaluate coherence, accuracy, and grammatical flow of the combined text.", "Exchange drafts for peer review and submit final texts."], ["T1", "March", "Wk 10", "10/03/2027", "2.3(d) Make inferences across texts", 1, 3, "(d) Make inferences about a variety of texts", "use textual details and personal knowledge to make valid inferences across varied texts.", "Group work: Guide the students in groups through finding the details of the texts, using such details and personal knowledge to make inferences and presenting their work to the class.", "Inferences about a variety of texts are made appropriately", "Books, dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 71", 2, "Distribute varied short texts (articles, excerpts) and review inference techniques.", "Read texts and underline implied details.", "Guide groups to combine textual evidence with prior knowledge to make inferences.", "Formulate inferences in groups and prepare brief justifications.", "Assess validity of inferences against textual clues.", "Present group inferences to the class."], ["T1", "March", "Wk 10", "12/03/2027", "2.3(e) Relate diverse texts to life", 1, 3, "(e) Relate the core messages from multiple and diverse texts to real life experiences", "connect core messages from diverse texts to personal and societal real-life experiences.", "Close reading: Guide the students through reading texts, discussing their contents, identifying core messages, relating such messages to their real-life experiences and presenting their work to the class.", "The core messages from multiple and diverse texts are related appropriately to real-life experiences", "Books, dictionaries, encyclopaedia, newspaper articles, journals", "TIE (2023) English Syllabus Form I-IV, p. 71", 1, "Ask students to recall core themes from diverse texts read during the week.", "List core messages identified across the texts.", "Guide close reading and group discussions connecting text messages to real life.", "Relate core messages to everyday school, family, and community experiences.", "Evaluate depth and relevance of real-life connections.", "Share reflections with the whole class."], ["T1", "March", "Wk 11", "15/03/2027", "3.1(a) Express feelings & emotions", 2, 4, "(a) Express feelings and emotions depicted/portrayed in various social contexts using appropriate phrases (e.g., I am saddened..., I am upset..., my condolences... I feel happy... hurray...)", "express feelings and emotions in varied social contexts using appropriate phrases.", "Pictures: Display pictures/emojis representing feelings for oral description. Case study/Scenario: Express feelings orally from scenarios. Dialogue: Act out dialogues expressing feelings and emotions.", "Feelings and emotions depicted/portrayed in various social contexts are expressed using appropriate phrases", "Dictionaries, encyclopaedias, relevant texts (e.g., books for English grammar)", "TIE (2023) English Syllabus Form I-IV, p. 72; Student's Book Form Four, Ch. 1 (p. 1)", 4, "Display pictures/emojis of different emotions and introduce target phrases.", "Describe emotions shown in pictures using appropriate expressions.", "Provide social scenarios and guide pairs to act out emotional dialogues.", "Roleplay scenarios (condolences, congratulations, sympathy, joy) in pairs.", "Assess appropriateness of phrases, tone, and register in roleplays.", "Perform dialogues before the class."], ["T1", "April", "Wk 14", "05/04/2027", "3.1(b) Planned & unplanned speeches", 2, 4, "(b) Deliver different kinds of planned and unplanned speeches (e.g., informative, persuasive speech) on different topics", "deliver planned and unplanned informative and persuasive speeches on varied topics.", "Discussion: Discuss different types of speeches and present to class. Speech delivery: Guide students through delivering planned and unplanned speeches.", "Different kinds of planned and unplanned speeches on different topics are delivered properly", "Dictionaries, encyclopaedias, relevant texts (e.g., books for English grammar)", "TIE (2023) English Syllabus Form I-IV, p. 72; Student's Book Form Four, Ch. 14 (p. 172)", 4, "Lead a discussion comparing planned vs. unplanned and informative vs. persuasive speeches.", "Discuss characteristics of each speech type and share examples.", "Organise speech delivery sessions for both prepared and impromptu topics.", "Deliver short informative and persuasive speeches to classmates.", "Evaluate speech organisation, persuasion, fluency, and audience engagement.", "Deliver planned and impromptu speeches."], ["T1", "April", "Wk 15", "12/04/2027", "3.1(c) Negotiate solutions", 2, 4, "(c) Negotiate solutions to various problems using appropriate formulaic language (e.g., Would you mind..., don't you think..., is it possible..., if I were you...)", "negotiate solutions to problems politely using appropriate formulaic expressions.", "Roleplay: Roleplay negotiations to problems using formulaic language. Dialogue: Read aloud and act out dialogues negotiating solutions to problems.", "Solutions to various problems are negotiated using appropriate formulaic language", "Dictionaries, encyclopaedias, relevant texts (e.g., books for English grammar)", "TIE (2023) English Syllabus Form I-IV, p. 73; Student's Book Form Four, Ch. 7-8 (pp. 96-114)", 3, "Introduce polite negotiation phrases (Would you mind..., If I were you...) on the board.", "Practise pronouncing and using formulaic negotiation expressions.", "Guide pairs through reading dialogues and roleplaying conflict/problem resolution.", "Act out negotiation roleplays to reach mutually acceptable solutions.", "Assess polite tone, use of formulaic language, and problem-solving clarity.", "Present negotiation roleplays to the class."], ["T1", "April", "Wk 16", "19/04/2027", "3.2(a) Application letters", 2, 5, "(a) Write application letters for various purposes (e.g., job application, school admission)", "write formal application letters for jobs and school admission using proper layout and tone.", "Information search: Search for types and parts of application letters and present to class. Pair work: Write application letters for various purposes in pairs.", "Application letters for various purposes are written properly", "Dictionaries, encyclopaedia, relevant texts, sample application letters", "TIE (2023) English Syllabus Form I-IV, p. 73; Student's Book Form Four, Ch. 15 (p. 186)", 5, "Display sample job and admission application letters to highlight formal parts.", "Identify sender/recipient addresses, salutation, reference, body, and sign-off.", "Guide pairs to draft application letters for specific job or school vacancies.", "Write formal application letters in pairs following standard conventions.", "Check letters for formal register, layout accuracy, grammar, and punctuation.", "Exchange letters for peer editing and submit final copies."], ["T1", "May", "Wk 18", "03/05/2027", "3.2(b) Write speeches", 2, 5, "(b) Write speeches on a variety of topics, including cross-cutting issues", "plan and write well-structured speeches on common and cross-cutting issues.", "Brainstorming: Brainstorm the structure of speeches. Demonstration: Demonstrate how to begin writing a speech by planning ideas together. Collaborative practice: Write speeches in pairs/groups on cross-cutting issues.", "Speeches on a variety of topics, including cross-cutting issues, are written properly", "Dictionaries, encyclopaedia, relevant texts", "TIE (2023) English Syllabus Form I-IV, p. 74; Student's Book Form Four, Ch. 14 (p. 172)", 5, "Brainstorm speech structure (protocol/salutation, hook, body, call to action) and model an opening.", "Contribute ideas to plan a sample speech outline on the board.", "Guide pairs/groups to write complete speeches on cross-cutting issues.", "Collaborate in groups to draft, revise, and polish written speeches.", "Assess speech layout, persuasive language, coherence, and grammar.", "Read written speeches aloud and submit drafts."], ["T1", "May", "Wk 19", "10/05/2027", "3.2(c) Write Curriculum Vitae (CV)", 2, 5, "(c) Write Curriculum Vitae (CV) for different purposes", "write well-organised Curriculum Vitae (CVs) tailored for different purposes.", "Jigsaw: Explain meaning, components, and importance of CV using jigsaw. Independent practice: Write individual CVs and share in pairs for feedback. Publishing/storing: Store or publish CVs on platforms.", "Curriculum Vitae (CV) for different purposes are written properly", "Dictionaries, encyclopaedia, relevant texts, CV templates", "TIE (2023) English Syllabus Form I-IV, p. 74; Student's Book Form Four, Ch. 15 (p. 186)", 4, "Organise a jigsaw activity on CV components (personal details, education, experience, referees).", "Discuss CV sections in jigsaw groups and explain their importance.", "Guide individual students to draft their own CVs and review peers' drafts in pairs.", "Write personal CVs independently and exchange with a partner for comments.", "Inspect CVs for completeness, formatting, accuracy, and neatness.", "Refine CVs based on peer and teacher feedback."], ["T2", "July", "Wk 28", "12/07/2027", "3.3(a)-(d) Functional texts analysis", 2, 6, "(a) Analyse functional texts (purpose, content, organisation, format, design), (b) Read functional texts (recipes, manuals, schedules, forms, brochures, menus), (c) Comment on usefulness & (d) Compose functional texts", "analyse, read, evaluate, and compose different functional texts using appropriate format and design.", "Jigsaw: Analyse functional texts (purpose, content, organisation, format, design). Pair work: Read recipes, manuals, schedules, forms, brochures, menus. Group work: Comment on usefulness. Modelling & Composing: Compose functional texts.", "Functional texts are analysed, read, commented on, and composed properly to serve various purposes", "Various kinds of functional texts (recipes, product manuals, transport schedules, forms, brochures, menus)", "TIE (2023) English Syllabus Form I-IV, pp. 75-76", 14, "Distribute sample recipes, manuals, brochures, and menus for jigsaw analysis.", "Examine purpose, content, layout, and design features of functional texts.", "Guide pair reading, usefulness discussions, and composing original functional texts.", "Read samples, evaluate their usefulness, and compose own brochures/menus/forms.", "Assess analysis accuracy and formatting/clarity of composed functional texts.", "Present composed functional texts to the class."], ["T2", "August", "Wk 31", "02/08/2027", "4.1(a)-(b) Editing & proofreading", 3, 7, "(a) Edit and proofread texts in a school context (e.g., school rules and regulations, essays/compositions) & (b) Edit and proofread short texts outside the school (e.g., posters, flyers, user manuals)", "edit and proofread school and community texts to correct grammar, spelling, punctuation, and clarity.", "Pair work: Edit and proofread short texts in school context (rules, essays) in pairs and present. Group work: Edit and proofread short texts outside school (posters, flyers, user manuals) in groups and present.", "Texts found in and outside the school context are edited and proofread appropriately", "Relevant texts, school rules and regulations, fliers, user manuals, various essays/compositions, dictionaries", "TIE (2023) English Syllabus Form I-IV, p. 76", 12, "Provide unedited school rules/essays and review proofreading symbols.", "Identify spelling, punctuation, and grammar errors in sample texts.", "Guide pairs on school texts and groups on posters, flyers, and user manuals.", "Edit and proofread assigned school and community texts systematically.", "Check corrected texts for accuracy, clarity, and proper mechanics.", "Present edited texts and explain corrections made."], ["T2", "August", "Wk 33-34", "16/08/2027", "4.2(a)-(c) Authentic interpretation", 3, 8, "(a) Interpret messages in informal contexts (family/peer conversations), (b) Interpret messages in small formal settings (classroom/group discussions) & (c) Interpret messages in large formal settings (church, mosque, meetings) (English <-> Kiswahili)", "provide simultaneous and consecutive interpretation between English and Kiswahili in informal and formal settings.", "Simultaneous and consecutive interpretation: Interpret messages in pairs in informal contexts (family/peer) and large formal settings (church, mosque, meetings). Roleplay: Roleplay speaker and interpreter in small formal settings (classroom/group discussions).", "Messages in informal, small formal, and large formal settings are interpreted correctly (English to Kiswahili and vice versa)", "Dictionaries, oral texts, audio and audio-visual materials (audio/video clips, recorded stories)", "TIE (2023) English Syllabus Form I-IV, pp. 77-78", 14, "Demonstrate consecutive and simultaneous interpretation techniques between English and Kiswahili.", "Observe turn-taking, accuracy, and neutral tone during interpretation.", "Guide pair practice and roleplays across family, classroom, and meeting scenarios.", "Roleplay speaker and interpreter from English to Kiswahili and vice versa.", "Assess accuracy, fluency, and fidelity of interpreted messages.", "Perform interpretation roleplays before the class."], ["T2", "September", "Wk 38-39", "20/09/2027", "4.3(a)-(c) Authentic translation", 3, 9, "(a) Translate texts outside the school (English <-> Kiswahili), (b) Translate short texts (advertisements, functional texts) & (c) Translate long texts (English <-> Kiswahili)", "translate community, short, and long texts accurately between English and Kiswahili using communicative translation.", "Collaborative and independent practice: Guide students in groups, pairs, and individually through translating texts outside school, short texts (advertisements, functional texts), and long texts using communicative translation.", "Community, short, and long texts are translated correctly (from English to Kiswahili and vice versa)", "Dictionaries, a variety of texts (advertisements, functional texts, passages)", "TIE (2023) English Syllabus Form I-IV, pp. 78-79", 14, "Review communicative translation principles using sample bilingual advertisements.", "Compare literal vs. communicative translations of short phrases.", "Guide group, pair, and individual translation of advertisements, functional texts, and passages.", "Translate short and long texts from English to Kiswahili and vice versa.", "Evaluate translations for meaning preservation, natural register, and accuracy.", "Compare translated texts in groups and submit final versions."], ["T2", "October", "Wk 40-41", "04/10/2027", "4.4(a)-(b) Computer-Assisted Translation", 3, 10, "(a) Describe the use of Computer-Assisted Tools in translating and editing & (b) Use Computer-Assisted Translation Tools to translate and edit short simple texts", "describe and use Computer-Assisted Translation (CAT) tools to translate and edit short simple texts.", "Group work: Describe use of CAT tools in translating and editing. Exploration: Explore CAT tools. Modelling/demonstration: Demonstrate translating/editing with CAT tools. Shared, collaborative & independent practice: Translate and edit short simple texts using CAT tools.", "Use of Computer-Assisted Tools is described correctly and CAT tools are used appropriately to translate and edit short texts", "Dictionaries, a variety of texts, computers/smartphones with CAT/translation tools", "TIE (2023) English Syllabus Form I-IV, pp. 79-80", 9, "Introduce Computer-Assisted Translation (CAT) tools and demonstrate basic workflow.", "Discuss benefits and limitations of CAT tools in groups.", "Guide exploration, shared practice, and independent translation/editing of short texts.", "Use CAT tools to translate short texts and post-edit the output for accuracy.", "Assess description of CAT tools and quality of post-edited translations.", "Present translated and edited texts to the class."], ["T2", "October", "Wk 42-44", "18/10/2027", "5.1-5.4 Appreciate & create literary works", 4, 11, "5.1(a)-(c) Assess language, compare values & dramatise episodes in a selected novella; 5.2(a)-(b) Examine socio-political/cultural issues & relate context to real life; 5.3(a)-(b) Critique novella based on form and content; 5.4(a)-(b) Compose & publish short stories", "analyse, critique, and dramatise a selected novella, and compose and publish original short stories.", "Brainstorming, Close reading, TIPS, Pair work, Dramatisation, Group work, Discussion, Gallery walk, Collaborative & independent practice, Follow-up & Project work (composing and publishing short stories on note boards/online).", "Selected novella is assessed, dramatised, related to real life, and critiqued properly; Short stories are composed and published appropriately", "A variety of literary texts (selected novellas), dictionaries, note boards", "TIE (2023) English Syllabus Form I-IV, pp. 81-83; Student's Book Form Four, Ch. 5 & 13 (pp. 46, 158)", 48, "Introduce the selected novella and guide analysis of language, values, and socio-cultural context.", "Read novella episodes, compare values, and examine socio-political themes.", "Guide dramatisation, form/content critique, and composing/publishing original short stories.", "Dramatise scenes, critique the novella, and write/publish short stories.", "Evaluate novella critiques, dramatisations, and composed short stories.", "Perform scenes and publish short stories on class note boards."]];
+let currentTab = 'lp';
+
+function init() {
+  document.getElementById("inSchool").value = localStorage.getItem("tie_school") || "St. Caroli Secondary School";
+  document.getElementById("inTeacher").value = localStorage.getItem("tie_teacher") || "Wapalila Alex";
+  document.getElementById("inSubject").value = localStorage.getItem("tie_subject") || "English Language";
+  document.getElementById("rg").value = localStorage.getItem("tie_f4_rg") || "";
+  document.getElementById("rb").value = localStorage.getItem("tie_f4_rb") || "";
+
+  const sel = document.getElementById("inLesson");
+  LESSONS.forEach((l, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = `${l[0]} | ${l[1]} ${l[2]} | ${l[4]}`;
+    sel.appendChild(o);
+  });
+
+  const mcSel = document.getElementById("inMC");
+  MC_LIST.forEach((m, i) => { const o = document.createElement("option"); o.value = i; o.textContent = m; mcSel.appendChild(o); });
+
+  const scSel = document.getElementById("inSC");
+  SC_LIST.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s; scSel.appendChild(o); });
+
+  buildScheme();
+  selectLesson();
+}
+
+function selectLesson() {
+  const idx = document.getElementById("inLesson").value || 0;
+  const l = LESSONS[idx];
+  document.getElementById("inMC").value = l[5];
+  document.getElementById("inSC").value = l[6];
+  render();
+}
+
+function saveAndRender() {
+  localStorage.setItem("tie_school", document.getElementById("inSchool").value);
+  localStorage.setItem("tie_teacher", document.getElementById("inTeacher").value);
+  localStorage.setItem("tie_subject", document.getElementById("inSubject").value);
+  localStorage.setItem("tie_f4_rg", document.getElementById("rg").value);
+  localStorage.setItem("tie_f4_rb", document.getElementById("rb").value);
+  render();
+}
+
+function resetInfo() {
+  document.getElementById("inSchool").value = "";
+  document.getElementById("inTeacher").value = "";
+  document.getElementById("rg").value = "";
+  document.getElementById("rb").value = "";
+  saveAndRender();
+}
+
+function switchTab(t) {
+  currentTab = t;
+  document.getElementById("tabLP").classList.toggle("active", t === 'lp');
+  document.getElementById("tabSC").classList.toggle("active", t === 'sc');
+  document.getElementById("lpView").classList.toggle("hidden", t !== 'lp');
+  document.getElementById("scView").classList.toggle("hidden", t !== 'sc');
+  for (let i = 1; i <= 6; i++) document.getElementById("lpOnly" + i).classList.toggle("hidden", t !== 'lp');
+  document.getElementById("lpOnlyAtt").classList.toggle("hidden", t !== 'lp');
+}
+
+function render() {
+  const sch = document.getElementById("inSchool").value;
+  const tch = document.getElementById("inTeacher").value;
+  const sub = document.getElementById("inSubject").value;
+
+  document.getElementById("outSchool").textContent = "Name of School: " + sch;
+  document.getElementById("outTeacher").textContent = "Teacher's Name: " + tch;
+  document.getElementById("scSchool").textContent = "Name of School: " + sch;
+  document.getElementById("scTeacher").textContent = "Teacher's Name: " + tch;
+  document.getElementById("scSubject").innerHTML = `Subject: ${sub} &nbsp;&nbsp;&nbsp; Class: Form Four`;
+
+  const idx = document.getElementById("inLesson").value || 0;
+  const l = LESSONS[idx];
+  const dur = document.getElementById("inDuration").value;
+  const makeup = document.getElementById("inMakeup").value.trim();
+
+  document.getElementById("outFormSub").innerHTML = `Form: Form Four &nbsp;&nbsp;&nbsp; Subject: ${sub}`;
+  document.getElementById("outTimeDate").innerHTML = `Time: ${dur} Minutes (${dur === "80" ? "Double" : "Single"} Period) &nbsp;&nbsp;&nbsp; Date: ${makeup || l[3]}`;
+
+  const rg = document.getElementById("rg").value, rb = document.getElementById("rb").value;
+  const pg = document.getElementById("pg").value, pb = document.getElementById("pb").value;
+  document.getElementById("oRG").textContent = rg; document.getElementById("oRB").textContent = rb;
+  document.getElementById("oRT").textContent = (rg !== "" || rb !== "") ? (Number(rg) + Number(rb)) : "";
+  document.getElementById("oPG").textContent = pg; document.getElementById("oPB").textContent = pb;
+  document.getElementById("oPT").textContent = (pg !== "" || pb !== "") ? (Number(pg) + Number(pb)) : "";
+
+  document.getElementById("oMC").textContent = MC_LIST[document.getElementById("inMC").value];
+  document.getElementById("oSC").textContent = SC_LIST[document.getElementById("inSC").value];
+  document.getElementById("oMA").textContent = l[7];
+  document.getElementById("oSA").textContent = `Within ${dur} minutes, students should be able to ${l[8]}`;
+  document.getElementById("oRes").textContent = l[11];
+  document.getElementById("oRef").textContent = l[12];
+  document.getElementById("oAss").textContent = l[10];
+
+  document.getElementById("tIntro").textContent = dur === "80" ? 10 : 5;
+  document.getElementById("tDev").textContent = dur === "80" ? 30 : 15;
+  document.getElementById("tDes").textContent = dur === "80" ? 20 : 10;
+  document.getElementById("tReal").textContent = dur === "80" ? 20 : 10;
+
+  document.getElementById("it").textContent = l[14]; document.getElementById("il").textContent = l[15];
+  document.getElementById("dt").textContent = l[16]; document.getElementById("dl").textContent = l[17];
+  document.getElementById("rt").textContent = l[18]; document.getElementById("rl").textContent = l[19];
+
+  const rem = document.getElementById("inRemarks").value;
+  document.getElementById("oRem").textContent = makeup ? `Rescheduled compensatory lesson taught on ${makeup}. ${rem}` : rem;
+}
+
+function buildScheme() {
+  const tbody = document.getElementById("scBody");
+  let html = "";
+  LESSONS.forEach((l, i) => {
+    if (i === 14) html += `<tr class="break-row"><td colspan="11">MID-TERM BREAK (27/03/2027 – 04/04/2027)</td></tr>`;
+    if (i === 19) html += `<tr class="break-row"><td colspan="11">TERMINAL EXAMINATIONS &amp; LONG VACATION (17/05/2027 – 11/07/2027)</td></tr>`;
+    if (i === 22) html += `<tr class="break-row"><td colspan="11">MID-TERM BREAK (28/08/2027 – 12/09/2027)</td></tr>`;
+    html += `<tr>
+      <td>${MC_LIST[l[5]]}</td><td>${SC_LIST[l[6]]}</td><td>${l[7]}</td>
+      <td class="center">${l[1]}</td><td class="center">${l[2]}</td><td class="center">${l[13]}</td>
+      <td>${l[9]}</td><td>${l[11]}</td><td>${l[10]}</td><td>${l[12]}</td><td></td>
+    </tr>`;
+  });
+  html += `<tr class="break-row"><td colspan="11">NECTA CSEE NATIONAL EXAMINATIONS &amp; END OF ACADEMIC YEAR (NOVEMBER – DECEMBER 2027)</td></tr>`;
+  tbody.innerHTML = html;
+}
+
+function doPrint() {
+  if (window.AndroidPrint && typeof window.AndroidPrint.printPage === "function") {
+    window.AndroidPrint.printPage();
+  } else {
+    window.print();
+  }
+}
+
+function exportWord() {
+  const content = currentTab === 'lp' ? document.getElementById("lpContent").innerHTML : document.getElementById("scContent").innerHTML;
+  const fname = currentTab === 'lp' ? "Form_Four_Lesson_Plan.doc" : "Form_Four_Scheme_2027.doc";
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><style>
+      @page { size: ${currentTab === 'lp' ? 'A4 portrait' : 'A4 landscape'}; margin: 1.5cm 1.5cm 1.5cm 2.5cm; }
+      body { font-family: Arial, sans-serif; font-size: 11pt; }
+      h1 { text-align: center; font-size: 14pt; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+      th, td { border: 1px solid #000; padding: 5px; vertical-align: top; }
+      th { background: #D9E1F2; }
+    </style></head><body>${content}</body></html>`;
+  const blob = new Blob(['﻿', docHtml], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = fname;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TIE English Form II App (Lesson Plan & 2027 Scheme)</title>
+<style>
+  :root { --primary: #1F4E78; --accent: #D9E1F2; --bg: #F4F6F9; --border: #111; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: var(--bg); color: #111; }
+  .nav-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .nav-btn { flex: 1; min-width: 140px; padding: 11px; border: 2px solid var(--primary); background: #fff; color: var(--primary); font-weight: bold; font-size: 14px; border-radius: 8px; cursor: pointer; }
+  .nav-btn.active { background: var(--primary); color: #fff; }
+  .controls { background: #fff; padding: 14px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 14px; }
+  .controls h2 { margin: 0 0 10px; font-size: 16px; color: var(--primary); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 9px; }
+  label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 3px; color: #333; }
+  input, select { width: 100%; padding: 8px; border: 1px solid #bbb; border-radius: 6px; font-size: 13.5px; }
+  .att-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn { flex: 1; min-width: 150px; border: none; padding: 11px 14px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; color: #fff; }
+  .btn-print { background: var(--primary); }
+  .btn-word { background: #217346; }
+  .btn-reset { background: #6c757d; }
+  .sheet { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); max-width: 900px; margin: auto; overflow-x: auto; }
+  .sheet.scheme-mode { max-width: 1280px; }
+  h1.doc-title { text-align: center; font-size: 18px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .meta-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 12px; }
+  th, td { border: 1px solid var(--border); padding: 6px 7px; text-align: left; vertical-align: top; line-height: 1.35; }
+  th { background: var(--accent); text-align: center; font-weight: bold; }
+  .lbl-col { width: 27%; background: #F2F4F8; font-weight: bold; }
+  .center { text-align: center; }
+  .break-row td { background: #FFF2CC; font-weight: bold; text-align: center; }
+  .hidden { display: none !important; }
+  .sig-box { display: flex; justify-content: space-between; margin-top: 16px; font-size: 12.5px; gap: 16px; flex-wrap: wrap; }
+
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 12mm 12mm 24mm; }
+    body { background: #fff; padding: 0; margin: 0; }
+    .nav-bar, .controls { display: none !important; }
+    .sheet { box-shadow: none; padding: 0; margin: 0; max-width: 100%; border-radius: 0; overflow: visible; }
+    .lp-print-wrap { display: flex; flex-direction: column; min-height: 270mm; justify-content: space-between; }
+    .lp-print-wrap table.proc-table { flex-grow: 1; height: 100%; }
+    .lp-print-wrap table.proc-table td { padding-top: 10px; padding-bottom: 10px; }
+    .lp-print-wrap table.remarks-table td { padding-top: 10px; padding-bottom: 14px; }
+    .sheet.scheme-mode { width: 100%; }
+    .sheet.scheme-mode table { font-size: 9.5px; }
+    .sheet.scheme-mode th, .sheet.scheme-mode td { padding: 4px; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav-bar">
+  <button class="nav-btn active" id="tabLP" onclick="switchTab('lp')">1. Auto Lesson Plan (Form II)</button>
+  <button class="nav-btn" id="tabScheme" onclick="switchTab('scheme')">2. Scheme of Work 2027 (All 30 Activities)</button>
+</div>
+
+<div class="controls">
+  <h2>TIE English Form II Generator — Customisable for Any School &amp; Teacher</h2>
+  <div class="grid">
+    <div><label>Name of School</label><input type="text" id="inSchool" placeholder="Enter School Name" oninput="saveAndRender()"></div>
+    <div><label>Teacher's Name</label><input type="text" id="inTeacher" placeholder="Enter Teacher Name" oninput="saveAndRender()"></div>
+    <div><label>Subject</label><input type="text" id="inSubject" value="English Language" oninput="saveAndRender()"></div>
+    <div id="lpOnlyControls1"><label>Select Syllabus Activity (30 Lessons)</label><select id="inLesson" onchange="render()"></select></div>
+    <div id="lpOnlyControls2">
+      <label>Period Duration</label>
+      <select id="inDuration" onchange="render()">
+        <option value="40">40 Minutes (Single Period)</option>
+        <option value="80">80 Minutes (Double Period)</option>
+      </select>
+    </div>
+    <div id="lpOnlyControls3"><label>Make-Up / Override Date (Optional)</label><input type="text" id="inMakeup" placeholder="e.g. 15/01/2027" oninput="render()"></div>
+    <div id="lpOnlyControls4">
+      <label>Remarks (Percentage Mastery)</label>
+      <select id="inRemarks" onchange="render()">
+        <option value="80% of the students understood the lesson well, and next period I will continue with the next Main/Specific Competence; for the 20% who did not grasp the lesson well, I will attach them with students who understood well for peer support.">80% Understood / 20% Peer Pairing</option>
+        <option value="90% of the students understood the lesson well, so in the next period I will continue with the next Specific Competence/Activity, while pairing the remaining 10% with peers who mastered the lesson.">90% Understood / 10% Peer Pairing</option>
+        <option value="70% of the students understood the lesson well, so I will proceed to the next activity in the next period and provide targeted remedial exercises to the remaining 30%.">70% Understood / 30% Remedial</option>
+        <option value="60% of the students did not understand the lesson well, so I will repeat and reteach the lesson in the next period using simplified examples and group practice.">60% Did Not Understand (Repeat Lesson)</option>
+        <option value="The lesson was not taught due to a school/public emergency; it has been rescheduled for a compensatory session on the make-up date.">Emergency Reschedule</option>
+      </select>
+    </div>
+  </div>
+  <div class="att-grid" id="lpAttControls">
+    <div><label>Registered Girls</label><input type="number" id="rg" oninput="saveAndRender()"></div>
+    <div><label>Registered Boys</label><input type="number" id="rb" oninput="saveAndRender()"></div>
+    <div><label>Present Girls</label><input type="number" id="pg" oninput="render()"></div>
+    <div><label>Present Boys</label><input type="number" id="pb" oninput="render()"></div>
+  </div>
+  <div class="action-row">
+    <button class="btn btn-print" onclick="triggerPrint()">Print / Save Current View as PDF</button>
+    <button class="btn btn-word" onclick="exportToWord()">Download as MS Word (.doc)</button>
+    <button class="btn btn-reset" onclick="resetProfile()">Clear School/Teacher Info</button>
+  </div>
+</div>
+
+<!-- VIEW 1: LESSON PLAN -->
+<div class="sheet" id="lpView">
+  <div class="lp-print-wrap" id="lpPrintable">
+    <div>
+      <h1 class="doc-title">LESSON PLAN</h1>
+      <div class="meta-row">
+        <span id="outSchool">Name of School: ________________________</span>
+        <span id="outTeacher">Teacher's Name: ________________________</span>
+      </div>
+      <div class="meta-row">
+        <span id="outFormSub">Form: Form Two &nbsp;&nbsp;&nbsp; Subject: English Language</span>
+        <span id="outTimeDate">Time: 40 Minutes &nbsp;&nbsp;&nbsp; Date: 11/01/2027</span>
+      </div>
+      <table>
+        <tr><th colspan="6">Number of students</th></tr>
+        <tr><th colspan="3">Registered</th><th colspan="3">Present</th></tr>
+        <tr><th>Girls</th><th>Boys</th><th>Total</th><th>Girls</th><th>Boys</th><th>Total</th></tr>
+        <tr>
+          <td class="center" id="oRG"></td><td class="center" id="oRB"></td><td class="center" id="oRT"></td>
+          <td class="center" id="oPG"></td><td class="center" id="oPB"></td><td class="center" id="oPT"></td>
+        </tr>
+      </table>
+      <table>
+        <tr><td class="lbl-col">Main Competence:</td><td id="oMC"></td></tr>
+        <tr><td class="lbl-col">Specific Competence:</td><td id="oSC"></td></tr>
+        <tr><td class="lbl-col">Main Activity:</td><td id="oMA"></td></tr>
+        <tr><td class="lbl-col">Specific Activity:</td><td id="oSA"></td></tr>
+        <tr><td class="lbl-col">Teaching and Learning Resources:</td><td id="oRes"></td></tr>
+        <tr><td class="lbl-col">References:</td><td id="oRef"></td></tr>
+      </table>
+    </div>
+    <table class="proc-table">
+      <tr><th colspan="5">Teaching and Learning Process</th></tr>
+      <tr><th style="width:16%">Stages</th><th style="width:10%">Time (Mins)</th><th style="width:26%">Teaching Activities</th><th style="width:26%">Learning Activities</th><th style="width:22%">Assessment Criteria</th></tr>
+      <tr><td><b>Introduction</b></td><td class="center" id="tIntro">5</td><td id="it"></td><td id="il"></td><td rowspan="4" id="oAss"></td></tr>
+      <tr><td><b>Competence Developement</b></td><td class="center" id="tDev">15</td><td id="dt"></td><td id="dl"></td></tr>
+      <tr><td><b>Design</b></td><td class="center" id="tDes">10</td><td>Assign pairs/groups a practical task to apply the learned competence.</td><td>Collaborate in pairs/groups to complete the assigned task.</td></tr>
+      <tr><td><b>Realisation</b></td><td class="center" id="tReal">10</td><td id="rt"></td><td id="rl"></td></tr>
+    </table>
+    <table class="remarks-table" style="margin-bottom:0;">
+      <tr><td class="lbl-col">Remarks:</td><td id="oRem"></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- VIEW 2: SCHEME OF WORK -->
+<div class="sheet scheme-mode hidden" id="schemeView">
+  <div id="schemePrintable">
+    <h1 class="doc-title">SCHEME OF WORK — FORM TWO ENGLISH LANGUAGE (2027)</h1>
+    <div class="meta-row">
+      <span id="sSchool">Name of School: ________________________</span>
+      <span id="sTeacher">Teacher's Name: ________________________</span>
+      <span>Class: Form Two &nbsp;|&nbsp; Periods/Week: 5 &nbsp;|&nbsp; Year: 2027</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Main Competence</th><th>Specific Competences</th><th>Learning Activities</th><th>Month</th><th>Week</th><th>Periods</th>
+          <th>Suggested Teaching and Learning Methods</th><th>Suggested Teaching and Learning Resources</th><th>Assessment Criteria</th><th>References</th><th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody id="schemeBody"></tbody>
+    </table>
+    <div class="sig-box">
+      <div><b>Subject Teacher's Signature:</b> ____________________ &nbsp; <b>Date:</b> ____________</div>
+      <div><b>Head of Department's Signature:</b> ________________ &nbsp; <b>Date:</b> ____________</div>
+      <div><b>Academic Master / Head of School:</b> ______________ &nbsp; <b>Date:</b> ____________</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FORM2_DATA = [
+  { term: "Term I", month: "January", week: "Wk 2", date: "11/01/2027", pds: 5,
+    mc: "1.0 Manage information search from different sources for lifelong learning",
+    sc: "1.1 Use ICT tools to search for information from different sources",
+    la: "(a) Use search engines to obtain specific information from different online sources (e.g., books, journals, articles)",
+    methods: "Brainstorming: Guide the students through brainstorming how to obtain specific information from online sources.\nInformation search: Provide titles of books, journals and articles, and ask the students in groups to use ICT tools to obtain the books, journals and articles from online sources and discuss them",
+    res: "Relevant texts, computers, smartphones, tablets, internet access, Student's Book Form Two (Ch. 1, pp. 1-4)",
+    ass: "The search engines are used appropriately to obtain specific information from different online sources",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 25; TIE (2024) Student's Book Form Two, pp. 1-4" },
+
+  { term: "Term I", month: "Jan - Feb", week: "Wk 3-5", date: "18/01/2027", pds: 13,
+    mc: "1.0 Manage information search from different sources for lifelong learning",
+    sc: "1.1 Use ICT tools to search for information from different sources",
+    la: "(b) Use social media platforms to search for specific information",
+    methods: "Information search: Guide the students through searching for specific information on a given topic from different social media platforms and presenting their work to the class",
+    res: "Relevant texts, smartphones, tablets, computers, social media samples, Student's Book Form Two (Ch. 1, pp. 4-8)",
+    ass: "Social media platforms are used appropriately to search for specific information",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 25; TIE (2024) Student's Book Form Two, pp. 4-8" },
+
+  { term: "Term I", month: "February", week: "Wk 6", date: "08/02/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.1 Develop listening skills",
+    la: "(a) Answer questions based on information from audio/audio-visual sources",
+    methods: "Discussion: Play an audio/audio-visual recorded text/speech and guide the students in groups through discussing it and answering questions based on the information heard",
+    res: "Audio and audio-visual materials, speakers, written texts, Student's Book Form Two (Ch. 4, pp. 34-37)",
+    ass: "Questions based on information from audio/audio-visual sources are answered correctly",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 26; TIE (2024) Student's Book Form Two, pp. 34-37" },
+
+  { term: "Term I", month: "February", week: "Wk 7", date: "15/02/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.1 Develop listening skills",
+    la: "(b) Summarise information from audio/audio-visual sources",
+    methods: "Note taking: Play an audio/audio-visual recorded text/speech and guide the students through taking notes on the main points.\nSummary writing: Guide the students in pairs/groups through using the notes taken to summarise the information heard and presenting their work to the class",
+    res: "Audio and audio-visual materials, speakers, notebooks, Student's Book Form Two (Ch. 4, pp. 37-39)",
+    ass: "Information from audio/audio-visual sources is summarised appropriately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 26; TIE (2024) Student's Book Form Two, pp. 37-39" },
+
+  { term: "Term I", month: "February", week: "Wk 8", date: "22/02/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.1 Develop listening skills",
+    la: "(c) Reproduce messages from audio/audio-visual sources",
+    methods: "Imitation/shadowing: Play an audio/audio-visual recording and guide the students through reproducing the message heard.\nRoleplay: Guide the students through roleplaying messages heard from audio/audio-visual sources",
+    res: "Audio and audio-visual materials, recorded dialogues/speeches, Student's Book Form Two (Ch. 4, pp. 39-41)",
+    ass: "Messages from audio/audio-visual sources are reproduced accurately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 27; TIE (2024) Student's Book Form Two, pp. 39-41" },
+
+  { term: "Term I", month: "March", week: "Wk 9", date: "01/03/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency",
+    la: "(a) Construct sentences with proper intonation",
+    methods: "Modelling/Mimic: Use ICT to play sentences with different intonation patterns (falling, rising, fall-rise, rise-fall) and ask students to mimic.\nDialogue: Guide the students in pairs through reading aloud and acting out dialogues with proper intonation",
+    res: "Dictionaries, speakers, written texts, Student's Book Form Two (Ch. 2, pp. 9-16)",
+    ass: "Sentences with proper intonation are constructed appropriately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 28; TIE (2024) Student's Book Form Two, pp. 9-16" },
+
+  { term: "Term I", month: "March", week: "Wk 10", date: "08/03/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency",
+    la: "(b) Articulate words with silent letters (e.g., knee, honest, psychology, debt, island)",
+    methods: "Word cards: Use word cards containing words with silent letters and guide students through pronouncing them.\nGames: Use games like Odd one out and Bingo to guide students through identifying and articulating words with silent letters",
+    res: "Dictionaries, word cards, speakers, written texts, Student's Book Form Two (Ch. 2, pp. 16-20)",
+    ass: "Words with silent letters are articulated correctly",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 28; TIE (2024) Student's Book Form Two, pp. 16-20" },
+
+  { term: "Term I", month: "March", week: "Wk 11", date: "15/03/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency",
+    la: "(c) Pronounce words with consonant clusters (e.g., school, street, splash, twelfth, texts)",
+    methods: "Tongue twisters: Guide the students through pronouncing tongue twisters with consonant clusters.\nDrill: Guide the students through choral and individual repetition to pronounce words with consonant clusters correctly",
+    res: "Dictionaries, tongue twisters, speakers, written texts, Student's Book Form Two (Ch. 2, pp. 20-23)",
+    ass: "Words with consonant clusters are pronounced correctly",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 29; TIE (2024) Student's Book Form Two, pp. 20-23" },
+
+  { breakRow: "MID-TERM TESTS & SHORT BREAK (22/03/2027 - 04/04/2027)" },
+
+  { term: "Term I", month: "April", week: "Wk 14", date: "05/04/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.2 Produce short and coherent oral messages with intelligible pronunciation and fluency",
+    la: "(d) Deliver short oral presentations on familiar topics",
+    methods: "Presentation: Guide the students individually or in groups through preparing and delivering short oral presentations on familiar topics with intelligible pronunciation and fluency",
+    res: "Written texts, cue cards, rubrics, Student's Book Form Two (Ch. 2, pp. 23-25)",
+    ass: "Short oral presentations on familiar topics are delivered fluently with intelligible pronunciation",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 29; TIE (2024) Student's Book Form Two, pp. 23-25" },
+
+  { term: "Term I", month: "April", week: "Wk 15", date: "12/04/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.3 Develop vocabulary from conversations and written texts",
+    la: "(a) Identify and explain meanings of new vocabulary from conversations and written texts",
+    methods: "Extensive/Close reading: Guide the students through reading texts and listening to conversations to identify new words and explain their meanings using context and dictionaries",
+    res: "Dictionaries, written texts, audio clips, Student's Book Form Two (Ch. 3, pp. 26-28)",
+    ass: "Meanings of new vocabulary from conversations and written texts are identified and explained correctly",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 30; TIE (2024) Student's Book Form Two, pp. 26-28" },
+
+  { term: "Term I", month: "April", week: "Wk 16", date: "19/04/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.3 Develop vocabulary from conversations and written texts",
+    la: "(b) Form new words using affixation (prefixes and suffixes)",
+    methods: "Word building games: Guide the students in pairs/groups through forming new words by adding prefixes and suffixes to root words and using them in sentences",
+    res: "Dictionaries, prefix/suffix charts, word cards, Student's Book Form Two (Ch. 3, pp. 28-31)",
+    ass: "New words are formed correctly using prefixes and suffixes",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 30; TIE (2024) Student's Book Form Two, pp. 28-31" },
+
+  { term: "Term I", month: "April", week: "Wk 17", date: "26/04/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.3 Develop vocabulary from conversations and written texts",
+    la: "(c) Use synonyms, antonyms, and homonyms in oral and written contexts",
+    methods: "Matching & Pair work: Guide the students through matching synonyms, antonyms, and homonyms and constructing meaningful sentences with them",
+    res: "Dictionaries, thesaurus, worksheets, Student's Book Form Two (Ch. 3, pp. 31-33)",
+    ass: "Synonyms, antonyms, and homonyms are used appropriately in oral and written contexts",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 30; TIE (2024) Student's Book Form Two, pp. 31-33" },
+
+  { term: "Term I", month: "May", week: "Wk 18", date: "03/05/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks",
+    la: "(a) Express past events and experiences (structure: past progressive, past perfect, used to)",
+    methods: "Storytelling & Pair work: Guide the students through narrating past events and experiences orally and in writing using past progressive, past perfect, and 'used to'",
+    res: "Grammar reference books, picture sequences, Student's Book Form Two (Ch. 5, pp. 42-44)",
+    ass: "Past events and experiences are expressed correctly using appropriate past tense structures",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 31; TIE (2024) Student's Book Form Two, pp. 42-44" },
+
+  { term: "Term I", month: "May", week: "Wk 19", date: "10/05/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks",
+    la: "(b) Express future plans and intentions (structure: will, shall, going to, present progressive)",
+    methods: "Dialogue & Roleplay: Guide the students in pairs through discussing their future plans and intentions using 'will', 'shall', 'going to', and present progressive",
+    res: "Charts, diaries/calendars, written texts, Student's Book Form Two (Ch. 5, pp. 44-45)",
+    ass: "Future plans and intentions are expressed correctly using appropriate future structures",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 31; TIE (2024) Student's Book Form Two, pp. 44-45" },
+
+  { term: "Term I", month: "May", week: "Wk 20", date: "17/05/2027", pds: 5,
+    mc: "2.0 Demonstrate mastery of English language skills",
+    sc: "2.4 Use appropriate grammar and vocabulary in oral and in written language tasks",
+    la: "(c) Compare things, people, and situations (structure: comparative and superlative adjectives and adverbs)",
+    methods: "Comparison tasks: Display objects/pictures and guide the students in groups through comparing things, people, and situations orally and in writing",
+    res: "Pictures, realia, comparison charts, Student's Book Form Two (Ch. 5, pp. 45-46)",
+    ass: "Things, people, and situations are compared accurately using comparatives and superlatives",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 31; TIE (2024) Student's Book Form Two, pp. 45-46" },
+
+  { breakRow: "TERMINAL EXAMINATIONS & TERM I HOLIDAY (24/05/2027 - 11/07/2027)" },
+
+  { term: "Term II", month: "July", week: "Wk 28", date: "12/07/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.1 Read texts for comprehension",
+    la: "(a) Express main ideas from a variety of texts",
+    methods: "Close reading & Discussion: Guide the students through reading dialogues and passages and distilling the main ideas in groups",
+    res: "Variety of texts, newspaper articles, Student's Book Form Two (Ch. 6, pp. 47-51)",
+    ass: "Main ideas from a variety of texts are expressed clearly and accurately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 32; TIE (2024) Student's Book Form Two, pp. 47-51" },
+
+  { term: "Term II", month: "July", week: "Wk 29", date: "19/07/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.1 Read texts for comprehension",
+    la: "(b) Infer meanings of unfamiliar words and idiomatic expressions from context",
+    methods: "Contextual guessing & Pair work: Guide the students through using contextual clues and pictures to infer meanings of unfamiliar words and idioms",
+    res: "Variety of texts, pictures, dictionaries, Student's Book Form Two (Ch. 6, pp. 52-57)",
+    ass: "Meanings of unfamiliar words and idiomatic expressions are inferred accurately from context",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 32; TIE (2024) Student's Book Form Two, pp. 52-57" },
+
+  { term: "Term II", month: "July", week: "Wk 30", date: "26/07/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.1 Read texts for comprehension",
+    la: "(c) Relate messages from texts to real-life experiences",
+    methods: "Group discussion: Guide the students through discussing messages in stories and poems and relating them to their real-life experiences",
+    res: "Poems, short stories, newspaper articles, Student's Book Form Two (Ch. 6, pp. 58-62)",
+    ass: "Messages from texts are related meaningfully to real-life experiences",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 32; TIE (2024) Student's Book Form Two, pp. 58-62" },
+
+  { term: "Term II", month: "August", week: "Wk 31", date: "02/08/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.2 Comprehend oral messages with increasing difficulty",
+    la: "(a) Identify key information from announcements, news broadcasts, and speeches",
+    methods: "Audio listening & Note-taking: Play recorded announcements/news broadcasts and guide students through identifying key facts",
+    res: "Audio/video clips, radio/TV recordings, Student's Book Form Two (Ch. 6, pp. 63-65)",
+    ass: "Key information from announcements, news broadcasts, and speeches is identified accurately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 33; TIE (2024) Student's Book Form Two, pp. 63-65" },
+
+  { term: "Term II", month: "August", week: "Wk 32", date: "09/08/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.2 Comprehend oral messages with increasing difficulty",
+    la: "(b) Respond appropriately to oral instructions, requests, and warnings",
+    methods: "Roleplay & Simulation: Guide the students in pairs through giving and responding appropriately to oral instructions, requests, and warnings",
+    res: "Scenario cards, audio clips, Student's Book Form Two (Ch. 6, pp. 65-67)",
+    ass: "Oral instructions, requests, and warnings are responded to appropriately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 33; TIE (2024) Student's Book Form Two, pp. 65-67" },
+
+  { term: "Term II", month: "August", week: "Wk 33", date: "16/08/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.3 Respond appropriately in a variety of oral and written communication contexts",
+    la: "(a) Express agreement and disagreement politely in discussions",
+    methods: "Debate & Discussion: Guide the students through participating in structured discussions using polite expressions for agreeing and disagreeing",
+    res: "Expression charts, debate motion cards, Student's Book Form Two (Ch. 7, pp. 68-70)",
+    ass: "Agreement and disagreement are expressed politely and appropriately in discussions",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 34; TIE (2024) Student's Book Form Two, pp. 68-70" },
+
+  { term: "Term II", month: "August", week: "Wk 34", date: "23/08/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.3 Respond appropriately in a variety of oral and written communication contexts",
+    la: "(b) Make requests, offers, invitations, and apologies using appropriate register",
+    methods: "Roleplay & Dialogue: Guide the students through acting out dialogues involving requests, offers, invitations, and apologies in formal and informal contexts",
+    res: "Sample invitation cards, dialogue scripts, Student's Book Form Two (Ch. 7, pp. 70-72)",
+    ass: "Requests, offers, invitations, and apologies are made using appropriate tone and register",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 34; TIE (2024) Student's Book Form Two, pp. 70-72" },
+
+  { term: "Term II", month: "Aug - Sep", week: "Wk 35", date: "30/08/2027", pds: 5,
+    mc: "3.0 Comprehend oral and written information",
+    sc: "3.3 Respond appropriately in a variety of oral and written communication contexts",
+    la: "(c) Respond to written messages (notes, memos, short notices, and text messages)",
+    methods: "Writing practice: Provide sample notes, memos, and short notices and guide students through writing clear, context-appropriate replies",
+    res: "Sample memos, notices, message cards, Student's Book Form Two (Ch. 7, pp. 72-74)",
+    ass: "Written messages are responded to clearly and appropriately",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 35; TIE (2024) Student's Book Form Two, pp. 72-74" },
+
+  { breakRow: "MID-TERM TESTS & SHORT BREAK (06/09/2027 - 19/09/2027)" },
+
+  { term: "Term II", month: "September", week: "Wk 38", date: "20/09/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts",
+    la: "(a) Ask for and give advice and suggestions (structure: should, ought to, had better, why don't you)",
+    methods: "Problem-solving roleplay: Present everyday student/community problems and guide pairs through asking for and giving advice",
+    res: "Scenario cards, grammar charts, Student's Book Form Two (Ch. 7, pp. 75-77)",
+    ass: "Advice and suggestions are asked for and given using appropriate structures",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 36; TIE (2024) Student's Book Form Two, pp. 75-77" },
+
+  { term: "Term II", month: "Sep - Oct", week: "Wk 39", date: "27/09/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts",
+    la: "(b) Describe processes and procedures sequentially (structure: passive voice in simple present, sequence markers)",
+    methods: "Demonstration & Description: Guide students through describing familiar processes (e.g., preparing food, planting trees) using sequence markers",
+    res: "Process flowcharts, pictures, Student's Book Form Two (Ch. 7, pp. 78-80)",
+    ass: "Processes and procedures are described sequentially and clearly",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 37; TIE (2024) Student's Book Form Two, pp. 78-80" },
+
+  { term: "Term II", month: "October", week: "Wk 40", date: "04/10/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts",
+    la: "(c) Narrate events and stories coherently using appropriate connectors and tenses",
+    methods: "Storytelling circle: Guide students in groups through narrating events and stories coherently using time connectors and past tenses",
+    res: "Picture stories, story prompts, Student's Book Form Two (Ch. 7, pp. 80-82)",
+    ass: "Events and stories are narrated coherently using appropriate connectors and tenses",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 37; TIE (2024) Student's Book Form Two, pp. 80-82" },
+
+  { term: "Term II", month: "October", week: "Wk 41", date: "11/10/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.1 Use appropriate grammar and vocabulary for oral communication in a variety of contexts",
+    la: "(d) Participate in group discussions and debates on cross-cutting issues (environment, health, gender, road safety)",
+    methods: "Debate & Group discussion: Guide students through preparing points and debating cross-cutting issues using proper grammar and vocabulary",
+    res: "Newspaper cuttings, debate guidelines, Student's Book Form Two (Ch. 7, pp. 82-85)",
+    ass: "Cross-cutting issues are discussed and debated effectively using appropriate language",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 38; TIE (2024) Student's Book Form Two, pp. 82-85" },
+
+  { term: "Term II", month: "October", week: "Wk 42", date: "18/10/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register",
+    la: "(a) Write claim and request letters using standard official format",
+    methods: "Observation & Guided writing: Analyse sample request/claim letters (p. 86) and guide students through writing official claim and request letters",
+    res: "Sample official letters, dictionaries, Student's Book Form Two (Ch. 7, p. 86)",
+    ass: "Claim and request letters are written correctly using standard official format and tone",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 39; TIE (2024) Student's Book Form Two, p. 86" },
+
+  { term: "Term II", month: "October", week: "Wk 43", date: "25/10/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register",
+    la: "(b) Compose formal and informal E-mails",
+    methods: "Observation & Writing practice: Study sample E-mails (p. 87) and guide students through composing formal and informal E-mails with proper subject lines and register",
+    res: "Sample E-mail templates, computers/tablets, Student's Book Form Two (Ch. 7, p. 87)",
+    ass: "Formal and informal E-mails are composed correctly with appropriate tone and register",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 39; TIE (2024) Student's Book Form Two, p. 87" },
+
+  { term: "Term II", month: "November", week: "Wk 44", date: "01/11/2027", pds: 5,
+    mc: "4.0 Communicate effectively in different contexts",
+    sc: "4.2 Create a variety of texts for different communicative purposes using the appropriate tone and register",
+    la: "(c) Create short stories on various topics",
+    methods: "Picture prompt & Creative writing: Guide students through planning plot, characters, and setting to create coherent short stories on various topics (pp. 88-89)",
+    res: "Picture strips, story outlines, dictionaries, Student's Book Form Two (Ch. 7, pp. 88-89)",
+    ass: "Short stories on various topics are created coherently with appropriate language",
+    ref: "TIE (2023) English Language Syllabus Form I-IV, p. 40; TIE (2024) Student's Book Form Two, pp. 88-89" },
+
+  { breakRow: "FTNA NATIONAL EXAMINATIONS / ANNUAL REVISION & CLOSING (08/11/2027 - 03/12/2027)" }
+];
+
+const LESSONS = FORM2_DATA.filter(x => !x.breakRow);
+
+function init() {
+  document.getElementById("inSchool").value = localStorage.getItem("tie_school") || "";
+  document.getElementById("inTeacher").value = localStorage.getItem("tie_teacher") || "";
+  document.getElementById("inSubject").value = localStorage.getItem("tie_subject") || "English Language";
+  document.getElementById("rg").value = localStorage.getItem("tie_f2_rg") || "";
+  document.getElementById("rb").value = localStorage.getItem("tie_f2_rb") || "";
+
+  const sel = document.getElementById("inLesson");
+  LESSONS.forEach((item, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = `${item.term === "Term I" ? "T1" : "T2"} | ${item.month} (${item.week}) | ${item.la}`;
+    sel.appendChild(opt);
+  });
+
+  const tbody = document.getElementById("schemeBody");
+  FORM2_DATA.forEach(row => {
+    const tr = document.createElement("tr");
+    if (row.breakRow) {
+      tr.className = "break-row";
+      tr.innerHTML = `<td colspan="11">${row.breakRow}</td>`;
+    } else {
+      tr.innerHTML = `<td>${row.mc}</td><td>${row.sc}</td><td>${row.la}</td><td class="center">${row.month}</td><td class="center">${row.week}</td><td class="center">${row.pds}</td><td>${row.methods.replace(/\n/g, "<br><br>")}</td><td>${row.res}</td><td>${row.ass}</td><td>${row.ref}</td><td></td>`;
+    }
+    tbody.appendChild(tr);
+  });
+
+  render();
+}
+
+function saveAndRender() {
+  localStorage.setItem("tie_school", document.getElementById("inSchool").value);
+  localStorage.setItem("tie_teacher", document.getElementById("inTeacher").value);
+  localStorage.setItem("tie_subject", document.getElementById("inSubject").value);
+  localStorage.setItem("tie_f2_rg", document.getElementById("rg").value);
+  localStorage.setItem("tie_f2_rb", document.getElementById("rb").value);
+  render();
+}
+
+function resetProfile() {
+  ["tie_school", "tie_teacher", "tie_f2_rg", "tie_f2_rb"].forEach(k => localStorage.removeItem(k));
+  document.getElementById("inSchool").value = "";
+  document.getElementById("inTeacher").value = "";
+  document.getElementById("rg").value = "";
+  document.getElementById("rb").value = "";
+  render();
+}
+
+function switchTab(mode) {
+  const isLP = mode === "lp";
+  document.getElementById("tabLP").classList.toggle("active", isLP);
+  document.getElementById("tabScheme").classList.toggle("active", !isLP);
+  document.getElementById("lpView").classList.toggle("hidden", !isLP);
+  document.getElementById("schemeView").classList.toggle("hidden", isLP);
+  ["lpOnlyControls1", "lpOnlyControls2", "lpOnlyControls3", "lpOnlyControls4", "lpAttControls"].forEach(id => {
+    document.getElementById(id).classList.toggle("hidden", !isLP);
+  });
+}
+
+function render() {
+  const school = document.getElementById("inSchool").value.trim() || "________________________";
+  const teacher = document.getElementById("inTeacher").value.trim() || "________________________";
+  const subj = document.getElementById("inSubject").value.trim() || "English Language";
+
+  document.getElementById("outSchool").textContent = "Name of School: " + school;
+  document.getElementById("outTeacher").textContent = "Teacher's Name: " + teacher;
+  document.getElementById("sSchool").textContent = "Name of School: " + school;
+  document.getElementById("sTeacher").textContent = "Teacher's Name: " + teacher;
+
+  const item = LESSONS[document.getElementById("inLesson").value || 0];
+  const dur = document.getElementById("inDuration").value;
+  const makeup = document.getElementById("inMakeup").value.trim();
+
+  document.getElementById("outFormSub").innerHTML = `Form: Form Two &nbsp;&nbsp;&nbsp; Subject: ${subj}`;
+  document.getElementById("outTimeDate").innerHTML = `Time: ${dur} Minutes (${dur === "80" ? "Double" : "Single"} Period) &nbsp;&nbsp;&nbsp; Date: ${makeup || item.date}`;
+
+  const rg = document.getElementById("rg").value, rb = document.getElementById("rb").value;
+  const pg = document.getElementById("pg").value, pb = document.getElementById("pb").value;
+  document.getElementById("oRG").textContent = rg;
+  document.getElementById("oRB").textContent = rb;
+  document.getElementById("oRT").textContent = (rg !== "" || rb !== "") ? (Number(rg) + Number(rb)) : "";
+  document.getElementById("oPG").textContent = pg;
+  document.getElementById("oPB").textContent = pb;
+  document.getElementById("oPT").textContent = (pg !== "" || pb !== "") ? (Number(pg) + Number(pb)) : "";
+
+  document.getElementById("oMC").textContent = item.mc;
+  document.getElementById("oSC").textContent = item.sc;
+  document.getElementById("oMA").textContent = item.la;
+  const cleanGoal = item.la.replace(/^\([a-z]\)\s*/i, "");
+  document.getElementById("oSA").textContent = `Within ${dur} minutes, students should be able to ${cleanGoal.charAt(0).toLowerCase() + cleanGoal.slice(1)}.`;
+  document.getElementById("oRes").textContent = item.res;
+  document.getElementById("oRef").textContent = item.ref;
+  document.getElementById("oAss").textContent = item.ass;
+
+  document.getElementById("tIntro").textContent = dur === "80" ? 10 : 5;
+  document.getElementById("tDev").textContent = dur === "80" ? 30 : 15;
+  document.getElementById("tDes").textContent = dur === "80" ? 20 : 10;
+  document.getElementById("tReal").textContent = dur === "80" ? 20 : 10;
+
+  document.getElementById("it").textContent = `Introduce the lesson on "${cleanGoal}" and brainstorm prior knowledge with students.`;
+  document.getElementById("il").textContent = `Respond to brainstorming questions and note key concepts.`;
+  document.getElementById("dt").textContent = item.methods.replace(/\n/g, " ");
+  document.getElementById("dl").textContent = `Actively participate in the guided tasks to master "${cleanGoal}".`;
+  document.getElementById("rt").textContent = `Evaluate student presentations/outputs against the assessment criteria and give feedback.`;
+  document.getElementById("rl").textContent = `Present completed work, answer assessment questions, and take summary notes.`;
+
+  document.getElementById("oRem").textContent = document.getElementById("inRemarks").value;
+}
+
+function triggerPrint() {
+  if (window.AndroidPrint && typeof window.AndroidPrint.printPage === "function") {
+    window.AndroidPrint.printPage();
+  } else {
+    window.print();
+  }
+}
+
+function exportToWord() {
+  const isLP = !document.getElementById("lpView").classList.contains("hidden");
+  const content = document.getElementById(isLP ? "lpPrintable" : "schemePrintable").innerHTML;
+  const orientation = isLP ? "portrait" : "landscape";
+  const pageSize = isLP ? "21cm 29.7cm" : "42cm 29.7cm";
+  const docHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>@page Section1 { size: ${pageSize}; mso-page-orientation: ${orientation}; margin: 1.2cm 1.2cm 1.2cm 2.4cm; } div.Section1 { page: Section1; font-family: Arial, sans-serif; } table { border-collapse: collapse; width: 100%; font-size: 10.5pt; } th, td { border: 1px solid #000; padding: 5px; vertical-align: top; } th { background-color: #D9E1F2; font-weight: bold; } h1 { text-align: center; font-size: 14pt; }</style></head><body><div class='Section1'>${content}</div></body></html>`;
+  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = isLP ? 'Form_Two_Lesson_Plan.doc' : 'Form_Two_Scheme_of_Work_2027.doc';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+init();
+</script>
+</body>
+</html>
